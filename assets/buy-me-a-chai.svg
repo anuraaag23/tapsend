@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="164" viewBox="0 0 680 164" role="img" aria-label="Enjoying Tap Send? Free to use and privacy-first. A chai keeps it growing. Thank you! Buy me a chai">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171305" />
+      <stop offset="55%" stop-color="#120f05" />
+      <stop offset="100%" stop-color="#0d0b04" />
+    </linearGradient>
+
+    <linearGradient id="cardBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#facc15" />
+      <stop offset="50%" stop-color="#eab308" />
+      <stop offset="100%" stop-color="#ca9a04" />
+    </linearGradient>
+
+    <linearGradient id="cupBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffea1f" />
+      <stop offset="100%" stop-color="#f5c000" />
+    </linearGradient>
+
+    <linearGradient id="btnGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffe53b" />
+      <stop offset="55%" stop-color="#facc15" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+
+    <filter id="btnGlow" x="-18%" y="-60%" width="136%" height="220%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur" />
+      <feFlood flood-color="#facc15" flood-opacity="0.55" result="glowColor" />
+      <feComposite in="glowColor" in2="blur" operator="in" result="softGlow" />
+      <feMerge>
+        <feMergeNode in="softGlow" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer Rounded Dark Card with Golden Border -->
+  <rect x="2" y="2" width="676" height="160" rx="16" fill="url(#cardBg)" stroke="url(#cardBorder)" stroke-width="1.6" />
+
+  <!-- Chai Cup + Steam Illustration (Left) -->
+  <g transform="translate(38, 18)">
+    <!-- 3 Rising Steam Wisps -->
+    <path d="M 33 30 C 29 22, 38 15, 33 6" fill="none" stroke="#c89e10" stroke-width="3.4" stroke-linecap="round" />
+    <path d="M 47 28 C 43 20, 52 13, 47 4" fill="none" stroke="#d4aa12" stroke-width="3.4" stroke-linecap="round" />
+    <path d="M 61 30 C 57 22, 66 15, 61 6" fill="none" stroke="#c89e10" stroke-width="3.4" stroke-linecap="round" />
+
+    <!-- Mug Handle -->
+    <path d="M 76 50 L 89 50 C 99 50, 102 58, 102 68 C 102 79, 97 86, 86 86 L 71 86" fill="none" stroke="#f5c000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Tapered Chai Cup Body -->
+    <path d="M 16 42 Q 16 39, 20 39 L 74 39 Q 78 39, 78 42 L 72 95 Q 70 107, 57 107 L 37 107 Q 24 107, 22 95 Z" fill="url(#cupBody)" />
+
+    <!-- Subtle Golden Chai Stripe Band across Upper Cup -->
+    <path d="M 18 57 L 76 57 L 75 68 L 19 68 Z" fill="#cfa306" opacity="0.72" />
+
+    <!-- Base Saucer Pill -->
+    <rect x="11" y="114" width="72" height="5.5" rx="2.75" fill="#9e7f08" />
+  </g>
+
+  <!-- Headline, Subtitle & Glowing Pill CTA (Right) -->
+  <text x="190" y="58" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="27" font-weight="800" letter-spacing="-0.4">Enjoying Tap Send?</text>
+  <text x="190" y="81" fill="#d4d4d8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400">Free to use &amp; privacy-first. A chai keeps it growing. Thank you!</text>
+
+  <g filter="url(#btnGlow)">
+    <rect x="190" y="96" width="246" height="40" rx="20" fill="url(#btnGrad)" />
+    <text x="313" y="122" text-anchor="middle" fill="#0f0f0f" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800">Buy me a chai</text>
+  </g>
+</svg>
