@@ -7,7 +7,7 @@
 **Zero-Cloud Peer-to-Peer Chat, HD Voice & Video Calls, Auto-Resuming File Transfers, and Off-Grid Bluetooth Mesh**
 
 [![Version](https://img.shields.io/badge/Version-v1.0.48-2FB87E?style=for-the-badge)](https://github.com/anuraaag23/tapsend/releases/latest)
-[![Platform](https://img.shields.io/badge/Platforms-Android%20%7C%20Windows%20x64-3E8FB8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/anuraaag23/tapsend/releases/latest)
+[![Platform](https://img.shields.io/badge/Platforms-Android%20%7C%20Android%20TV%20%7C%20Windows%20x64-3E8FB8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/anuraaag23/tapsend/releases/latest)
 [![Zero Cloud](https://img.shields.io/badge/Privacy-Zero%20Cloud%20%7C%20Zero%20Ads-163832?style=for-the-badge)](docs/PRIVACY_POLICY.md)
 [![License](https://img.shields.io/badge/Source-Proprietary%20%28Closed%20Source%29-475569?style=for-the-badge)](LICENSE)
 
@@ -127,7 +127,10 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 | **Android 32-bit ARM** *(older phones)* | **[TapSend-v1.0.48-android-armeabi-v7a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-armeabi-v7a.apk)** | `17.33 MB` (`18,176,772` B) | `F9069160A68947492B4360860BF8FCED7E53F843393C7611D2F5843C09BAEEE4` |
 | **Android x86_64** *(64-bit Intel/AMD & emulators)* | **[TapSend-v1.0.48-android-x86_64.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-x86_64.apk)** | `21.41 MB` (`22,454,408` B) | `204D782E3CFE06713F6342764403586FA9D29BDCCF623D5F3B1D7CB4709AB8A7` |
 | **Android Universal** *(all supported ABIs combined)* | **[TapSend-v1.0.48-android.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android.apk)** | `53.37 MB` (`55,961,661` B) | `638157BCB9F65EF6032350D6A38A3D107FC373D39FFC889D423B78B9B9E27760` |
+| **Android TV / Google TV / Fire TV** *(Leanback banner + no-touchscreen manifest)* | **[TapSend-v1.0.48-android-tv.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-tv.apk)** | `53.48 MB` (`56,080,808` B) | `E9A9EC8AE056792C4B9D796ACF8B5953DAF63F3C4176AF2E42AAA0F94B06A259` |
 | **Windows 10/11 (x64 Portable)** | **[TapSend-v1.0.48-windows-x64.zip](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-windows-x64.zip)** | `11.88 MB` (`12,461,136` B) | `A81AEF9659CCD5CC507E8631E71DD22057E382AA0B750D446A9B06872BC50085` |
+
+- **Android TV / Fire TV setup:** Sideload `TapSend-v1.0.48-android-tv.apk` via *Send Files to TV*, USB flash drive + file manager, or `adb connect <TV_IP>:5555 && adb install TapSend-v1.0.48-android-tv.apk`. Includes the Leanback home-screen banner (`tv_banner`) and `touchscreen required=false`. *(For remote-only TVs without a touch/air-mouse pointer, a USB/Bluetooth mouse or remote cursor app may be helpful for fine controls.)*
 
 - **Windows setup:** Extract the entire `TapSend-v1.0.48-windows-x64.zip` folder and run `Tap Send.exe` (keep the `.dll` files and `data/` folder alongside the `.exe`).
 - **Android requirements:** Android 7.0+ (API 24+), Wi-Fi or hotspot for full-speed transfers & calls, Bluetooth optional for Hybrid/BLE Mesh. *(Flutter release AOT supports `arm64-v8a`, `armeabi-v7a`, and `x86_64`; 32-bit `x86` release builds are not supported.)*
