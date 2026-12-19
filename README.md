@@ -7,14 +7,14 @@
 **Zero-Cloud Peer-to-Peer Chat, HD Voice & Video Calls, Auto-Resuming File Transfers, and Off-Grid Bluetooth Mesh**
 
 [![Version](https://img.shields.io/badge/Version-v1.0.48-2FB87E?style=for-the-badge)](https://github.com/anuraaag23/tapsend/releases/latest)
-[![Platform](https://img.shields.io/badge/Android-APK%20Available-3E8FB8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/anuraaag23/tapsend/releases/latest)
+[![Platform](https://img.shields.io/badge/Platforms-Android%20%7C%20Windows%20x64-3E8FB8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/anuraaag23/tapsend/releases/latest)
 [![Zero Cloud](https://img.shields.io/badge/Privacy-Zero%20Cloud%20%7C%20Zero%20Ads-163832?style=for-the-badge)](docs/PRIVACY_POLICY.md)
 [![License](https://img.shields.io/badge/Source-Proprietary%20%28Closed%20Source%29-475569?style=for-the-badge)](LICENSE)
 
 <br />
 
 <a href="https://github.com/anuraaag23/tapsend/releases/latest">
-  <img src="https://img.shields.io/badge/Download%20APK-Tap%20Send%20v1.0.48%20(53.4%20MB)-2FB87E?style=for-the-badge&logo=android&logoColor=white" alt="Download Tap Send APK" height="40" />
+  <img src="https://img.shields.io/badge/Download%20Latest-Tap%20Send%20v1.0.48%20(Android%20%26%20Windows)-2FB87E?style=for-the-badge&logo=android&logoColor=white" alt="Download Tap Send v1.0.48" height="40" />
 </a>
 
 <br /><br />
@@ -119,14 +119,19 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 
 ---
 
-## Download & Verify (Android)
+## Download & Verify (v1.0.48)
 
-| Release Asset | Version | Size | SHA-256 |
+| Platform / Architecture | Release Asset | Size | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| **[TapSend-v1.0.48-android.apk](https://github.com/anuraaag23/tapsend/releases/latest)** | `v1.0.48` | `53.37 MB` (`55,961,661` B) | `638157BCB9F65EF6032350D6A38A3D107FC373D39FFC889D423B78B9B9E27760` |
+| **Android 64-bit ARM** *(most phones/tablets — recommended)* | **[TapSend-v1.0.48-android-arm64-v8a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-arm64-v8a.apk)** | `19.88 MB` (`20,848,783` B) | `10047C6EF7447EBAE3B56C5934B2B621C85364BCF5B5ACB84725B0CD57FF12F7` |
+| **Android 32-bit ARM** *(older phones)* | **[TapSend-v1.0.48-android-armeabi-v7a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-armeabi-v7a.apk)** | `17.33 MB` (`18,176,772` B) | `F9069160A68947492B4360860BF8FCED7E53F843393C7611D2F5843C09BAEEE4` |
+| **Android x86_64** *(64-bit Intel/AMD & emulators)* | **[TapSend-v1.0.48-android-x86_64.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-x86_64.apk)** | `21.41 MB` (`22,454,408` B) | `204D782E3CFE06713F6342764403586FA9D29BDCCF623D5F3B1D7CB4709AB8A7` |
+| **Android Universal** *(all supported ABIs combined)* | **[TapSend-v1.0.48-android.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android.apk)** | `53.37 MB` (`55,961,661` B) | `638157BCB9F65EF6032350D6A38A3D107FC373D39FFC889D423B78B9B9E27760` |
+| **Windows 10/11 (x64 Portable)** | **[TapSend-v1.0.48-windows-x64.zip](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-windows-x64.zip)** | `11.88 MB` (`12,461,136` B) | `A81AEF9659CCD5CC507E8631E71DD22057E382AA0B750D446A9B06872BC50085` |
 
-**Requirements:** Android 7.0+ (API 24+), Wi-Fi or hotspot for full-speed transfers & calls, Bluetooth optional for Hybrid/BLE Mesh.  
-*(iOS and Windows builds are not attached in this release.)*
+- **Windows setup:** Extract the entire `TapSend-v1.0.48-windows-x64.zip` folder and run `Tap Send.exe` (keep the `.dll` files and `data/` folder alongside the `.exe`).
+- **Android requirements:** Android 7.0+ (API 24+), Wi-Fi or hotspot for full-speed transfers & calls, Bluetooth optional for Hybrid/BLE Mesh. *(Flutter release AOT supports `arm64-v8a`, `armeabi-v7a`, and `x86_64`; 32-bit `x86` release builds are not supported.)*
+- **macOS & iOS:** Source targets exist, but prebuilt `.dmg`/`.app`/`.ipa` binaries are not yet attached because compiling Apple apps requires macOS with Xcode.
 
 ---
 
