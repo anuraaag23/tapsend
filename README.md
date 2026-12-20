@@ -123,11 +123,11 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 
 | Platform / Architecture | Release Asset | Size | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| **Android 64-bit ARM** *(phones, tablets & TVs — recommended)* | **[TapSend-v1.0.48-android-arm64-v8a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-arm64-v8a.apk)** | `19.96 MB` (`20,928,499` B) | `B017A0A24B7462BBEE2EB593D2B2472319F42471C1C8FC85694C4EF11E6A4E78` |
-| **Android 32-bit ARM** *(older phones & TV boxes)* | **[TapSend-v1.0.48-android-armeabi-v7a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-armeabi-v7a.apk)** | `17.46 MB` (`18,305,635` B) | `BD71EB997667C3D12290741AE99F6AA4D69428E98CF39B7D6EBE661C87C25C22` |
-| **Android x86_64** *(64-bit Intel/AMD & emulators)* | **[TapSend-v1.0.48-android-x86_64.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-x86_64.apk)** | `21.49 MB` (`22,534,129` B) | `E09A43D69A03210A9A1A3AB42E928837E13A85AB1D7FC2C676BA740BD0D47CA5` |
-| **Android Universal** *(all supported ABIs combined)* | **[TapSend-v1.0.48-android.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android.apk)** | `53.49 MB` (`56,089,525` B) | `F9698CD0F45436FFD563B76773E8EE101F3966EB444AA2A33F6F417A3D810AC1` |
-| **Windows 10/11 (x64 Portable)** | **[TapSend-v1.0.48-windows-x64.zip](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-windows-x64.zip)** | `11.97 MB` (`12,555,834` B) | `88F9351DE661E2A9FE20FE73A49950C6BFAD3420C76DB044F219EA8141A0E1E7` |
+| **Android 64-bit ARM** *(phones, tablets & TVs — recommended)* | **[TapSend-v1.0.48-android-arm64-v8a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-arm64-v8a.apk)** | `19.96 MB` (`20,928,631` B) | `7D0140CF47FA2999EA3A557B58C8015CA6EBCEB2D717086673A5572F0D41E5A7` |
+| **Android 32-bit ARM** *(older phones & TV boxes)* | **[TapSend-v1.0.48-android-armeabi-v7a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-armeabi-v7a.apk)** | `17.46 MB` (`18,305,767` B) | `35FED3F7E643BCBACA0663F7E545FB69E6DC1DDD60B6D0319AA7DFFDA2795D1F` |
+| **Android x86_64** *(64-bit Intel/AMD & emulators)* | **[TapSend-v1.0.48-android-x86_64.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-x86_64.apk)** | `21.49 MB` (`22,534,261` B) | `A8409E26701716B423CFBD75D2A48F7BBABB7D5350285ECD502A0EAADBF4B3D2` |
+| **Android Universal** *(all supported ABIs combined)* | **[TapSend-v1.0.48-android.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android.apk)** | `53.49 MB` (`56,089,661` B) | `DE1CB2EF9126CFBBB2A3ED581EFD538ADF24D85C9C8605D32FB51A2C96D0B96D` |
+| **Windows 10/11 (x64 Portable)** | **[TapSend-v1.0.48-windows-x64.zip](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-windows-x64.zip)** | `11.98 MB` (`12,563,641` B) | `E56E4BE4FD93F0B15418B450E68D1E279C008FA0759BF5040A7B14D0085B64C8` |
 
 - **Android TV / Google TV / Fire TV setup:** All **4 Android APKs** above are now unified for phones, tablets, **and** Android TV / Google TV / Fire TV â€” each includes the Leanback home-screen banner (`tv_banner`), `touchscreen required=false`, and `camera.any required=false`. Pick the matching ABI (`arm64-v8a` for most newer TVs, `armeabi-v7a` for older 32-bit TV boxes, or the Universal APK if unsure) and sideload via *Send Files to TV*, USB flash drive + file manager, or `adb connect <TV_IP>:5555 && adb install <apk>`. *(For remote-only TVs without a touch/air-mouse pointer, a USB/Bluetooth mouse or remote cursor app may be helpful for fine controls.)*
 
@@ -141,7 +141,8 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 ## Documentation
 
 - **[How It Works](docs/HOW_IT_WORKS.md)** â€” step-by-step guide, transport modes, ports & architecture
-- **[Privacy Policy](docs/PRIVACY_POLICY.md)** â€” zero-cloud commitment, permissions breakdown & local security note
+- **[Privacy Policy](docs/PRIVACY_POLICY.md)** — zero-cloud commitment, background tray/startup & permissions breakdown
+- **[Terms & Conditions](docs/TERMS.md)** — proprietary license, usage rules & background OS limits
 - **[Help Center & FAQs](docs/FAQ.md)** â€” troubleshooting Radar, auto-resume, BLE Mesh & APK verification
 - **[App Comparison](docs/COMPARISON.md)** â€” Tap Send vs LocalSend, AirDrop, Quick Share, KDE Connect & SHAREit
 - **[License](LICENSE)** â€” Proprietary / All Rights Reserved

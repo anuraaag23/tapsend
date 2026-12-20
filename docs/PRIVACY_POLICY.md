@@ -32,8 +32,13 @@ Tap Send requests permissions solely for local peer-to-peer features:
 | **Bluetooth / Nearby Devices** | Used for optional Hybrid / BLE Mesh discovery, off-grid text chat, and standby wake signals. |
 | **Location (Android)** | Required by Android OS APIs on certain versions to discover nearby Wi-Fi / Bluetooth devices. Your GPS coordinates are never collected, stored, or transmitted. |
 | **Storage / Photos / Files** | Used to let you pick files to send and to save received files locally. |
-| **Notifications** | Used to alert you of incoming messages, files, and calls (including when the app is closed). |
+| **Notifications** | Used to alert you of incoming messages, files, and calls. On Android, closed-app wakes use a zero-notification hardware BLE filter unless you opt in to the 24/7 Off-Grid BLE Service. On Windows, native desktop toast notifications use the local `tapsend://` protocol handler solely to bring the app window forward when clicked. |
 | **Biometrics / App Lock** | Optional device-side authentication (fingerprint / Face ID / PIN) to lock Tap Send locally. Handled entirely by your operating system. |
+
+### Background Operation, Windows Tray & Optional Startup
+- **Windows System Tray (`×` Close):** Clicking the close button hides Tap Send to the Windows system tray at ultra-low idle CPU usage (pausing animations and background LAN sweeps while keeping the lightweight `3s` LAN presence beacon and local HTTP/BLE listeners active). No data is sent to any cloud server. Right-click the tray icon and choose **Quit Tap Send** to exit completely.
+- **Start Minimized on Login (Windows, Optional — Default OFF):** When enabled in **Settings → Automation & Behavior**, Tap Send writes a single per-user Windows Registry entry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` → `Tap Send` with `--minimized`) so it starts quietly in the tray after sign-in. Toggling it OFF deletes that registry entry immediately.
+- **24/7 Off-Grid BLE Service (Android, Optional — Default OFF):** When opted in under **Settings → Hybrid Transport & Bluetooth Mesh**, Android keeps a quiet ongoing foreground notification so off-grid Bluetooth LE Mesh stays active after closing the app. Turning it OFF stops the foreground service once idle.
 
 ## 5. Local Network Security Note
 Because Tap Send runs directly over your local Wi-Fi or hotspot without central servers, **use it on trusted private Wi-Fi networks or personal hotspots**. Avoid leaving discovery open on untrusted public Wi-Fi networks.
@@ -51,4 +56,4 @@ For privacy questions or bug reports, reach out via GitHub: [@anuraaag23](https:
 
 ---
 
-[← Back to Tap Send Home](../README.md) · [How It Works](HOW_IT_WORKS.md) · [Help Center & FAQs](FAQ.md) · [App Comparison](COMPARISON.md)
+[← Back to Tap Send Home](../README.md) · [Terms & Conditions](TERMS.md) · [How It Works](HOW_IT_WORKS.md) · [Help Center & FAQs](FAQ.md) · [App Comparison](COMPARISON.md)
