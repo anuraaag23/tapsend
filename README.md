@@ -20,7 +20,7 @@
 <br /><br />
 
 <a href="https://www.buymeachai.in/ryper">
-  <img src="assets/buy-me-a-chai.svg" alt="Enjoying Tap Send? Free to use and privacy-first. A chai keeps it growing. Thank you! â€” Buy me a chai" width="680" />
+  <img src="assets/buy-me-a-chai.svg" alt="Enjoying Tap Send? Free to use and privacy-first. A chai keeps it growing. Thank you! — Buy me a chai" width="680" />
 </a>
 
 </div>
@@ -77,16 +77,18 @@
 
 ## Why Tap Send?
 
-- **Realtime Device Radar:** See every connected Tap Send peer (and other Wi-Fi devices, excluding the router) live â€” with your own phone cleanly labeled **"This Device"**.
+- **Realtime Device Radar:** See every connected Tap Send peer (and other Wi-Fi devices, excluding the router) live — with your own phone cleanly labeled **"This Device"**.
 - **30-Minute Auto-Resume File Transfers:** Direct device-to-device streaming over local Wi-Fi with zero cloud limits. If a transfer drops, retrying or re-sending the exact same file resumes right where it stopped.
 - **Direct Chat & Call Logs:** Fast local messaging with delivery receipts, copy/delete controls, permanent chat wipe confirmation, and automatic logs for completed, missed, and auto-accepted calls.
 - **HD Voice & Video Calling:** Low-latency local P2P audio (48 / 24 / 16 kHz AEC/NS/AGC fallback) and adaptive camera orientation handling with a free-draggable picture-in-picture preview that stays inside screen bounds.
 - **Hybrid Bluetooth LE Mesh:** Keep texting nearby Tap Send users off-grid when Wi-Fi isn't available.
-- **Standby Wake & Local Push Notifications:** Reach known peers even when their app is closed â€” with zero idle persistent notification cluttering the shade.
+- **Standby Wake & Local Push Notifications:** Reach known peers even when their app is closed — with zero idle persistent notification cluttering the shade.
 - **Smart Device Names:** Optional sharing of OS/Bluetooth device names between Tap Send peers (plus a one-tap **Use** button in Settings) so peers show readable names.
 - **120 Hz / 144 Hz Liquid Glass UI:** Optical refraction dock, spring physics, Obsidian Black dark mode, Botanical Alabaster light mode, and customizable accents (`Emerald`, `Sapphire`, `Amber`, `Obsidian`).
 - **Biometric App Lock:** Protect local conversations with a 6-digit passcode or fingerprint/Face ID.
-- **Release Hardening:** Official Android APKs ship with Dart AOT obfuscation, stripped debug symbols, R8 class repackaging/shrinking, and stripped verbose logs.
+- **Local Security & Integrity:** Streaming SHA-256 verification with **Verified** badges on completed transfers, unilateral **Trusted Device Pairing** (revocable in Settings), safe relative-path folder transfers on desktop, and strict approval gating when Auto-Accept is off.
+- **Quick Share, Replies & Links:** Android system Share Sheet integration, one-tap Clipboard send/copy, copiable web links, and WhatsApp-style swipe-to-reply with tap-to-jump highlighting.
+- **Battery, Speed & Privacy Hardening:** Zero idle wake/Wi-Fi locks when backgrounded on Android, per-peer chat storage, smarter BLE backoff & wake cooldowns, and release builds shipped with Dart AOT obfuscation, stripped debug symbols, R8 shrinking/repackaging, and stripped verbose logs.
 
 ---
 
@@ -110,10 +112,10 @@ See the full breakdown and honest trade-offs in **[docs/COMPARISON.md](docs/COMP
 
 ## How It Works (Quick Summary)
 
-1. **Connect** phones/tablets/PCs to the same Wi-Fi router/hotspot â€” or enable **Hybrid / BLE Mesh**.
+1. **Connect** phones/tablets/PCs to the same Wi-Fi router/hotspot — or enable **Hybrid / BLE Mesh**.
 2. **Open Radar** to discover nearby devices in real time.
 3. **Tap any peer** to chat, send large files with **30-minute auto-resume**, or start a direct **voice/video call**.
-4. **Stay reachable** via private local wake pulses even when Tap Send isn't open â€” **zero cloud servers** involved.
+4. **Stay reachable** via private local wake pulses even when Tap Send isn't open — **zero cloud servers** involved.
 
 Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)**.
 
@@ -123,13 +125,13 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 
 | Platform / Architecture | Release Asset | Size | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| **Android 64-bit ARM** *(phones, tablets & TVs — recommended)* | **[TapSend-v1.0.48-android-arm64-v8a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-arm64-v8a.apk)** | `20.18 MB` (`21,164,745` B) | `9F7AF4093A887F231D636C84B6761A614E1B1FAF1022DF1F03FE4399623A7068` |
-| **Android 32-bit ARM** *(older phones & TV boxes)* | **[TapSend-v1.0.48-android-armeabi-v7a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-armeabi-v7a.apk)** | `17.70 MB` (`18,558,265` B) | `5AF125C6BC8A2B1CDA473B4542CF3A03AE49277C1ABBEE9FA5ACC72C715163A0` |
-| **Android x86_64** *(64-bit Intel/AMD & emulators)* | **[TapSend-v1.0.48-android-x86_64.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-x86_64.apk)** | `21.72 MB` (`22,770,375` B) | `400570FFB9E2FF84E7AE84D25D6A3FDCA3C2DD180C47BB36968EE728B1FE7070` |
-| **Android Universal** *(all supported ABIs combined)* | **[TapSend-v1.0.48-android.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android.apk)** | `54.11 MB` (`56,735,375` B) | `33097FD4F6F9259E49A06BF6667A61DE8D2EEEE090B733AEB5C2582BD0E97359` |
-| **Windows 10/11 (x64 Portable)** | **[TapSend-v1.0.48-windows-x64.zip](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-windows-x64.zip)** | `12.93 MB` (`13,560,807` B) | `69729A831FCECCB4F781865B98A16693F766B59BE2DBE2FE42B2B45FB1C8E1F9` |
+| **Android 64-bit ARM** *(phones, tablets & TVs — recommended)* | **[TapSend-v1.0.48-android-arm64-v8a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-arm64-v8a.apk)** | `20.31 MB` (`21,296,637` B) | `22D3D2C751DC21BAD49BA0118861A77A03982F5F1793FFB470C2AA4559EE8054` |
+| **Android 32-bit ARM** *(older phones & TV boxes)* | **[TapSend-v1.0.48-android-armeabi-v7a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-armeabi-v7a.apk)** | `17.82 MB` (`18,690,157` B) | `9BECC2857030D5844147D2389BDF0C04FA96DED7BB6B8779F4F0FBB31591DEE0` |
+| **Android x86_64** *(64-bit Intel/AMD & emulators)* | **[TapSend-v1.0.48-android-x86_64.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-x86_64.apk)** | `21.84 MB` (`22,902,271` B) | `DF25D27F58B8E59A1262D386E7BF70374B22DFD367316A1240DC92989B74781A` |
+| **Android Universal** *(all supported ABIs combined)* | **[TapSend-v1.0.48-android.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android.apk)** | `54.48 MB` (`57,129,415` B) | `603FF0C506DEE49F9B792316672E8E229F8FD327AC57A387DDE5AA4E1756B225` |
+| **Windows 10/11 (x64 Portable)** | **[TapSend-v1.0.48-windows-x64.zip](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-windows-x64.zip)** | `12.57 MB` (`13,184,326` B) | `30C4E5F4EB946728F05C0056D909A44E751504633390D8D37DBBE2D110CB552B` |
 
-- **Android TV / Google TV / Fire TV setup:** All **4 Android APKs** above are now unified for phones, tablets, **and** Android TV / Google TV / Fire TV â€” each includes the Leanback home-screen banner (`tv_banner`), `touchscreen required=false`, and `camera.any required=false`. Pick the matching ABI (`arm64-v8a` for most newer TVs, `armeabi-v7a` for older 32-bit TV boxes, or the Universal APK if unsure) and sideload via *Send Files to TV*, USB flash drive + file manager, or `adb connect <TV_IP>:5555 && adb install <apk>`. *(For remote-only TVs without a touch/air-mouse pointer, a USB/Bluetooth mouse or remote cursor app may be helpful for fine controls.)*
+- **Android TV / Google TV / Fire TV setup:** All **4 Android APKs** above are now unified for phones, tablets, **and** Android TV / Google TV / Fire TV — each includes the Leanback home-screen banner (`tv_banner`), `touchscreen required=false`, and `camera.any required=false`. Pick the matching ABI (`arm64-v8a` for most newer TVs, `armeabi-v7a` for older 32-bit TV boxes, or the Universal APK if unsure) and sideload via *Send Files to TV*, USB flash drive + file manager, or `adb connect <TV_IP>:5555 && adb install <apk>`. *(For remote-only TVs without a touch/air-mouse pointer, a USB/Bluetooth mouse or remote cursor app may be helpful for fine controls.)*
 
 - **Windows setup:** Extract the entire `TapSend-v1.0.48-windows-x64.zip` folder and run `Tap Send.exe` (keep the `.dll` files and `data/` folder alongside the `.exe`). Closing the window hides Tap Send to the system tray at ultra-low CPU/data usage while staying online on Wi-Fi (with automatic BLE Mesh fallback if Wi-Fi drops); right-click the tray icon and choose **Quit Tap Send** to exit fully.
 - **Android background & off-grid BLE:** By default, closing Tap Send leaves zero ongoing notification in the shade (relying on zero-notification hardware BLE wake filters). An opt-in **24/7 Off-Grid BLE Service** toggle is available under **Settings → Hybrid Transport & Bluetooth Mesh** for users who want continuous off-grid Bluetooth Mesh after closing the app.
@@ -140,12 +142,12 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 
 ## Documentation
 
-- **[How It Works](docs/HOW_IT_WORKS.md)** â€” step-by-step guide, transport modes, ports & architecture
+- **[How It Works](docs/HOW_IT_WORKS.md)** — step-by-step guide, transport modes, ports & architecture
 - **[Privacy Policy](docs/PRIVACY_POLICY.md)** — zero-cloud commitment, background tray/startup & permissions breakdown
 - **[Terms & Conditions](docs/TERMS.md)** — proprietary license, usage rules & background OS limits
-- **[Help Center & FAQs](docs/FAQ.md)** â€” troubleshooting Radar, auto-resume, BLE Mesh & APK verification
-- **[App Comparison](docs/COMPARISON.md)** â€” Tap Send vs LocalSend, AirDrop, Quick Share, KDE Connect & SHAREit
-- **[License](LICENSE)** â€” Proprietary / All Rights Reserved
+- **[Help Center & FAQs](docs/FAQ.md)** — troubleshooting Radar, auto-resume, BLE Mesh & APK verification
+- **[App Comparison](docs/COMPARISON.md)** — Tap Send vs LocalSend, AirDrop, Quick Share, KDE Connect & SHAREit
+- **[License](LICENSE)** — Proprietary / All Rights Reserved
 
 ---
 
@@ -154,13 +156,13 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 <div align="center">
 
 <a href="https://www.buymeachai.in/ryper">
-  <img src="assets/buy-me-a-chai.svg" alt="Enjoying Tap Send? Free to use and privacy-first. A chai keeps it growing. Thank you! â€” Buy me a chai" width="680" />
+  <img src="assets/buy-me-a-chai.svg" alt="Enjoying Tap Send? Free to use and privacy-first. A chai keeps it growing. Thank you! — Buy me a chai" width="680" />
 </a>
 
 <br /><br />
 
 **Crafted & Owned by [Anurag](https://github.com/anuraaag23)**  
-[Portfolio](https://anurag-shows-portfolio.vercel.app/) Â· [LinkedIn](https://www.linkedin.com/in/anurag-yadav-80219a407/) Â· [Telegram (@Anurag_y2)](https://t.me/Anurag_y2) Â· [X (@Anurag_y1)](https://x.com/Anurag_y1)
+[Portfolio](https://anurag-shows-portfolio.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/anurag-yadav-80219a407/) · [Telegram (@Anurag_y2)](https://t.me/Anurag_y2) · [X (@Anurag_y1)](https://x.com/Anurag_y1)
 
 <sub>&copy; 2026 Anurag. All rights reserved.</sub>
 
