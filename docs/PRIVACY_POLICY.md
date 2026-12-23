@@ -36,7 +36,7 @@ Tap Send requests permissions solely for local peer-to-peer features:
 | **Biometrics / App Lock** | Optional device-side authentication (fingerprint / Face ID / PIN) to lock Tap Send locally. Handled entirely by your operating system. |
 
 ### Background Operation, Windows Tray & Optional Startup
-- **Windows System Tray (`×` Close):** Clicking the close button hides Tap Send to the Windows system tray at ultra-low idle CPU usage (pausing animations and background LAN sweeps while keeping the lightweight `3s` LAN presence beacon and local HTTP/BLE listeners active). No data is sent to any cloud server. Right-click the tray icon and choose **Quit Tap Send** to exit completely.
+- **Windows System Tray (`×` Close):** Clicking the close button hides Tap Send to the Windows system tray at ultra-low idle CPU usage (pausing animations and background LAN sweeps while keeping the lightweight `5s` LAN presence beacon and local HTTP/BLE listeners active). No data is sent to any cloud server. Right-click the tray icon and choose **Quit Tap Send** to exit completely.
 - **Start Minimized on Login (Windows, Optional — Default OFF):** When enabled in **Settings → Automation & Behavior**, Tap Send writes a single per-user Windows Registry entry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` → `Tap Send` with `--minimized`) so it starts quietly in the tray after sign-in. Toggling it OFF deletes that registry entry immediately.
 - **24/7 Off-Grid BLE Service (Android, Optional — Default OFF):** When opted in under **Settings → Hybrid Transport & Bluetooth Mesh**, Android keeps a quiet ongoing foreground notification so off-grid Bluetooth LE Mesh stays active after closing the app. Turning it OFF stops the foreground service once idle.
 
@@ -46,7 +46,8 @@ Because Tap Send runs directly over your local Wi-Fi or hotspot without central 
 ## 6. Full User Control & Deletion
 - You can clear individual conversations or **permanently delete entire chats** directly inside the app.
 - Deleting a received file from your device's Files or Gallery removes it completely; Tap Send does not keep hidden cloud backups.
-- You can switch Transport Mode (`Hybrid`, `Wi-Fi`, or `BLE Mesh`) or disable App Lock at any time in **Settings**.
+- Uninstalling Tap Send on Android permanently deletes all local chats, settings, and trusted pairing tokens (`allowBackup="false"` disables cloud backup). Completed files already saved in public Downloads stay on your device.
+- You can revoke **Trusted Devices**, switch Transport Mode (`Hybrid`, `Wi-Fi`, or `BLE Mesh`), or disable App Lock at any time in **Settings**.
 
 ## 7. Children's Privacy
 Tap Send does not collect personal information from anyone, including children, because it operates without accounts or external data collection servers.
