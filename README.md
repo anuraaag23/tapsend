@@ -88,7 +88,7 @@
 - **Biometric App Lock:** Protect local conversations with a 6-digit passcode or fingerprint/Face ID.
 - **Local Security & Integrity:** Streaming SHA-256 verification with **Verified** badges on completed transfers, unilateral **Trusted Device Pairing** (revocable in Settings), safe relative-path folder transfers on desktop, and strict approval gating when Auto-Accept is off.
 - **Quick Share, Replies & Links:** Android system Share Sheet integration, one-tap Clipboard send/copy, copiable web links, and WhatsApp-style swipe-to-reply with tap-to-jump highlighting.
-- **Battery, Speed & Privacy Hardening:** Zero idle wake/Wi-Fi locks when backgrounded on Android, per-peer chat storage, smarter BLE backoff & wake cooldowns, and release builds shipped with Dart AOT obfuscation, stripped debug symbols, R8 shrinking/repackaging, and stripped verbose logs.
+- **Battery, Speed & Privacy Hardening:** Zero idle wake/Wi-Fi locks when backgrounded on Android, per-peer chat storage, smarter BLE backoff & wake cooldowns, tuned 144 Hz Liquid Glass rendering (faster Settings/Chat transitions and zero idle toast ticks), and release builds shipped with Dart AOT obfuscation, stripped debug symbols, R8 shrinking/repackaging, and stripped verbose logs.
 
 ---
 
@@ -125,11 +125,11 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 
 | Platform / Architecture | Release Asset | Size | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| **Android 64-bit ARM** *(phones, tablets & TVs — recommended)* | **[TapSend-v1.0.48-android-arm64-v8a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-arm64-v8a.apk)** | `20.31 MB` (`21,296,637` B) | `22D3D2C751DC21BAD49BA0118861A77A03982F5F1793FFB470C2AA4559EE8054` |
-| **Android 32-bit ARM** *(older phones & TV boxes)* | **[TapSend-v1.0.48-android-armeabi-v7a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-armeabi-v7a.apk)** | `17.82 MB` (`18,690,157` B) | `9BECC2857030D5844147D2389BDF0C04FA96DED7BB6B8779F4F0FBB31591DEE0` |
-| **Android x86_64** *(64-bit Intel/AMD & emulators)* | **[TapSend-v1.0.48-android-x86_64.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-x86_64.apk)** | `21.84 MB` (`22,902,271` B) | `DF25D27F58B8E59A1262D386E7BF70374B22DFD367316A1240DC92989B74781A` |
-| **Android Universal** *(all supported ABIs combined)* | **[TapSend-v1.0.48-android.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android.apk)** | `54.48 MB` (`57,129,415` B) | `603FF0C506DEE49F9B792316672E8E229F8FD327AC57A387DDE5AA4E1756B225` |
-| **Windows 10/11 (x64 Portable)** | **[TapSend-v1.0.48-windows-x64.zip](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-windows-x64.zip)** | `12.57 MB` (`13,184,326` B) | `30C4E5F4EB946728F05C0056D909A44E751504633390D8D37DBBE2D110CB552B` |
+| **Android 64-bit ARM** *(phones, tablets & TVs — recommended)* | **[TapSend-v1.0.48-android-arm64-v8a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-arm64-v8a.apk)** | `20.31 MB` (`21,296,637` B) | `B3C11C9BDC1DE3A336F16C947C3F60FC8C56671D284CF901E879844BCCCD8161` |
+| **Android 32-bit ARM** *(older phones & TV boxes)* | **[TapSend-v1.0.48-android-armeabi-v7a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-armeabi-v7a.apk)** | `17.82 MB` (`18,690,157` B) | `321BE3277AB7F77680A87F78C0CBC773CDB721F8CE2E03F12FF67C931ED64DCC` |
+| **Android x86_64** *(64-bit Intel/AMD & emulators)* | **[TapSend-v1.0.48-android-x86_64.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-x86_64.apk)** | `21.84 MB` (`22,902,271` B) | `EBADC5B8FE68D11E05EFB3E1B7A2B100CC099E1BE91EDB0932EE9491A37D38A0` |
+| **Android Universal** *(all supported ABIs combined)* | **[TapSend-v1.0.48-android.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android.apk)** | `54.48 MB` (`57,129,415` B) | `AF5E39D2E51C5DD828DA78F7C5427F1009AE89ED25328FC5AFA7415814BE6C19` |
+| **Windows 10/11 (x64 Portable)** | **[TapSend-v1.0.48-windows-x64.zip](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-windows-x64.zip)** | `12.58 MB` (`13,188,063` B) | `AB79E69FD4A047131ADBD07DBF9D13A40D5266FD4586622A9C8615DFBB0A0EC7` |
 
 - **Android TV / Google TV / Fire TV setup:** All **4 Android APKs** above are now unified for phones, tablets, **and** Android TV / Google TV / Fire TV — each includes the Leanback home-screen banner (`tv_banner`), `touchscreen required=false`, and `camera.any required=false`. Pick the matching ABI (`arm64-v8a` for most newer TVs, `armeabi-v7a` for older 32-bit TV boxes, or the Universal APK if unsure) and sideload via *Send Files to TV*, USB flash drive + file manager, or `adb connect <TV_IP>:5555 && adb install <apk>`. *(For remote-only TVs without a touch/air-mouse pointer, a USB/Bluetooth mouse or remote cursor app may be helpful for fine controls.)*
 
