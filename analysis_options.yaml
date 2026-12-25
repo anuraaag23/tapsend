@@ -10,6 +10,9 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  errors:
+    # Keep Flutter 3.50+ material/cupertino import transition notices non-fatal in CI.
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**
