@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Tap Send
+Comment=Direct local Wi-Fi file transfer, chat, and calling
+Exec=tapsend %u
+Icon=com.tapsend.app
+Terminal=false
+Categories=Network;FileTransfer;Chat;
+StartupWMClass=com.tapsend.app
+Keywords=file transfer;lan;wifi;share;chat;p2p;

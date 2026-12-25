@@ -3,19 +3,19 @@
 **Last updated:** December 2026  
 **Owner / Developer:** Anurag ([anuraaag23](https://github.com/anuraaag23))
 
-By downloading, installing, or using **Tap Send**, you agree to these Terms & Conditions and the accompanying [Proprietary Software License](../LICENSE).
+By downloading, installing, building, or using **Tap Send**, you agree to these Terms & Conditions and the accompanying [MIT License](../LICENSE).
 
 ---
 
 ## 1. License & Permitted Use
-- Tap Send's source code, branding, icons, and design assets are **proprietary and closed source**.
-- You are granted a limited, non-exclusive, revocable, non-transferable license to download and install official Tap Send release binaries for **personal, non-commercial use**.
+- Tap Send's source code is **open source**, licensed under the **[MIT License](../LICENSE)**.
+- Under the MIT License, you are free to inspect, use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, provided the original copyright notice and permission notice are included in all copies or substantial portions of the software.
+- Official Tap Send release binaries are signed and published directly from GitHub Releases; forks and custom builds should clearly distinguish themselves from official releases to avoid user confusion.
 
-## 2. Restrictions
+## 2. Acceptable Use
 You agree **not** to:
-- Redistribute modified binaries, rebrand, sell, rent, sublicense, or claim ownership of Tap Send.
-- Decompile, reverse engineer, disassemble, or attempt to extract source code or bundled assets from compiled binaries, except where explicitly permitted by applicable law.
 - Use Tap Send for unlawful, abusive, harassing, infringing, or unauthorized network scanning/access activities.
+- Misrepresent unofficial or modified builds as official signed releases from `anuraaag23/tapsend`.
 
 ## 3. Peer-to-Peer Content & Network Responsibility
 - Tap Send transfers messages, files, voice audio, and video streams **directly between devices** with zero cloud storage or moderation.

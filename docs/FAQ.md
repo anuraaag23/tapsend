@@ -25,7 +25,7 @@ Because Tap Send's release APK is distributed directly from GitHub Releases inst
 Tap Send is **free to use**, with **no ads, no accounts, and no subscriptions**. If it saves you time, you can optionally support ongoing development via [Buy me a chai](https://www.buymeachai.in/ryper).
 
 ### Is Tap Send open source?
-No. Tap Send is **proprietary software** — its source code is private. This repository publishes official product documentation, screenshots, privacy details, FAQs, and compiled releases for public use.
+Yes! Tap Send is **open-source software** licensed under the **[MIT License](../LICENSE)**. You can browse, audit, fork, build, and contribute directly in this repository. Official compiled releases are published on GitHub Releases with SHA-256 checksums.
 
 ### How do I report a bug or request a feature?
 Open an issue on the [Tap Send GitHub repository](https://github.com/anuraaag23/tapsend/issues) or reach out via [Telegram (@Anurag_y2)](https://t.me/Anurag_y2) or [X (@Anurag_y1)](https://x.com/Anurag_y1).

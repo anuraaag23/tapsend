@@ -9,7 +9,7 @@
 [![Version](https://img.shields.io/badge/Version-v1.0.48-2FB87E?style=for-the-badge)](https://github.com/anuraaag23/tapsend/releases/latest)
 [![Platform](https://img.shields.io/badge/Platforms-Android%20%7C%20TV%20%7C%20Windows%20x64%20%7C%20Linux%20x64-3E8FB8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/anuraaag23/tapsend/releases/latest)
 [![Zero Cloud](https://img.shields.io/badge/Privacy-Zero%20Cloud%20%7C%20Zero%20Ads-163832?style=for-the-badge)](docs/PRIVACY_POLICY.md)
-[![License](https://img.shields.io/badge/Source-Proprietary%20%28Closed%20Source%29-475569?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/License-MIT%20%28Open%20Source%29-2FB87E?style=for-the-badge)](LICENSE)
 
 <br />
 
@@ -27,7 +27,7 @@
 
 ---
 
-> **Closed-Source Public Repository:** Tap Send's source code is private and proprietary. This repository hosts official product information, documentation, screenshots, privacy policy, FAQs, comparisons, and compiled release binaries.
+> **Open Source (MIT License):** Tap Send is free, open-source software licensed under the [MIT License](LICENSE). You can inspect, audit, fork, build from source, and contribute right here. Release signing keys and local build credentials are never committed to this repository.
 
 ---
 
@@ -105,7 +105,7 @@
 | **Closed-App Local Wake Push** | **Yes** | No | OS-native | OS-native | Service | Service |
 | **Zero Ads / Zero Tracking** | **Yes** | **Yes** | **Yes** | Google | **Yes** | **No** |
 | **120/144 Hz Liquid Glass UI** | **Yes** | Material 3 | Native iOS | Material | Qt/Native | Ad-heavy |
-| **Source Code** | Closed Source | Open (MIT) | Proprietary | Proprietary | Open (GPL) | Proprietary |
+| **Source Code** | **Open (MIT)** | Open (Apache-2.0) | Proprietary | Proprietary | Open (GPL) | Proprietary |
 
 See the full breakdown and honest trade-offs in **[docs/COMPARISON.md](docs/COMPARISON.md)**.
 
@@ -143,14 +143,41 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 
 ---
 
+## Building from Source
+
+Prerequisites: [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel).
+
+```bash
+git clone https://github.com/anuraaag23/tapsend.git
+cd tapsend
+flutter pub get
+
+# Verify analyzer & tests
+flutter analyze --no-pub
+flutter test --no-pub
+
+# Build Android APKs (unsigned unless android/key.properties is configured)
+flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug-info/android
+
+# Build Windows x64 / Linux x64 / macOS / iOS (on matching host OS)
+flutter build windows --release
+flutter build linux --release
+flutter build macos --release
+flutter build ios --release --no-codesign
+```
+
+> Release signing on Android reads `android/key.properties` or environment variables (`TAPSEND_KEYSTORE_PATH`, `TAPSEND_KEYSTORE_PASSWORD`, `TAPSEND_KEY_ALIAS`, `TAPSEND_KEY_PASSWORD`). Never commit keystores or property files.
+
+---
+
 ## Documentation
 
 - **[How It Works](docs/HOW_IT_WORKS.md)** — step-by-step guide, transport modes, ports & architecture
 - **[Privacy Policy](docs/PRIVACY_POLICY.md)** — zero-cloud commitment, background tray/startup & permissions breakdown
-- **[Terms & Conditions](docs/TERMS.md)** — proprietary license, usage rules & background OS limits
+- **[Terms & Conditions](docs/TERMS.md)** — MIT license, acceptable use & background OS limits
 - **[Help Center & FAQs](docs/FAQ.md)** — troubleshooting Radar, auto-resume, BLE Mesh & APK verification
 - **[App Comparison](docs/COMPARISON.md)** — Tap Send vs LocalSend, AirDrop, Quick Share, KDE Connect & SHAREit
-- **[License](LICENSE)** — Proprietary / All Rights Reserved
+- **[License](LICENSE)** — MIT License (Open Source)
 
 ---
 
@@ -167,6 +194,6 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 **Crafted & Owned by [Anurag](https://github.com/anuraaag23)**  
 [Portfolio](https://anurag-shows-portfolio.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/anurag-yadav-80219a407/) · [Telegram (@Anurag_y2)](https://t.me/Anurag_y2) · [X (@Anurag_y1)](https://x.com/Anurag_y1)
 
-<sub>&copy; 2026 Anurag. All rights reserved.</sub>
+<sub>&copy; 2026 Anurag · Licensed under the <a href="LICENSE">MIT License</a>.</sub>
 
 </div>

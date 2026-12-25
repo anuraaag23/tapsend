@@ -16,15 +16,15 @@ An honest, side-by-side comparison of **Tap Send** against popular local transfe
 | **Zero Cloud Servers** | **Yes** | **Yes** | Yes *(nearby)* | Hybrid *(cloud link option)* | **Yes** | No *(cloud feeds/ads)* |
 | **120Hz / 144Hz Liquid Glass UI** | **Yes** | Material 3 | Native iOS | Material | Native/Qt | Ad-heavy UI |
 | **App Lock (PIN / Biometrics)** | **Yes** | No | Device lock | Device lock | No | No |
-| **Source Model** | **Closed Source** *(free binary)* | Open Source (MIT) | Proprietary (Apple) | Proprietary (Google) | Open Source (GPL) | Proprietary (Ad-supported) |
-| **Available Platforms** | Android *(Universal, arm64-v8a, armeabi-v7a, x86_64 — unified for phones, tablets & Android TV / Fire TV)* & Windows x64; macOS/iOS pending Apple build | Android, iOS, Windows, macOS, Linux | Apple only *(iPhone, iPad, Mac)* | Android, Windows, ChromeOS | Android, Windows, Linux, macOS, iOS | Android, iOS, Windows |
+| **Source Model** | **Open Source (MIT)** | Open Source (Apache-2.0) | Proprietary (Apple) | Proprietary (Google) | Open Source (GPL) | Proprietary (Ad-supported) |
+| **Available Platforms** | Android *(Universal, arm64-v8a, armeabi-v7a, x86_64 — unified for phones, tablets & Android TV / Fire TV)*, Windows x64 & Linux x64; macOS/iOS pending Apple build | Android, iOS, Windows, macOS, Linux | Apple only *(iPhone, iPad, Mac)* | Android, Windows, ChromeOS | Android, Windows, Linux, macOS, iOS | Android, iOS, Windows |
 
 ---
 
 ## Which App Should You Pick?
 
 - **Pick Tap Send** if you want an **all-in-one zero-cloud local hub**: fast file transfers with **30-minute auto-resume**, full **chat history with receipts**, **HD voice & video calling** directly over LAN, **Bluetooth LE Mesh** fallback when Wi-Fi drops, closed-app local wake notifications, and a **120/144 Hz Liquid Glass interface** — with zero ads or accounts.
-- **Pick LocalSend** if you specifically require **open-source code**, **Linux/macOS prebuilt binaries**, or simple one-off file drops across the widest range of desktop OSes without calling or chat.
+- **Pick LocalSend** if you specifically want **prebuilt macOS/iOS binaries** or simple one-off file drops across the widest range of OSes without calling or chat.
 - **Pick AirDrop** if every device you own is in the **Apple ecosystem** and you want built-in OS sharing with zero setup.
 - **Pick Google Quick Share** if you only move files between **Android and Windows** devices using OS-native dialogs.
 - **Pick KDE Connect** if you want deep **desktop integration** (shared clipboard, mouse/keyboard remote control, media controls, and SMS relay) and open-source transparency.

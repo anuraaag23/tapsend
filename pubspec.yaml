@@ -1,0 +1,40 @@
+name: tap_send
+description: "A peer-to-peer local Wi-Fi chatting, calling, and file sharing app."
+publish_to: 'none'
+
+version: 1.0.48+6004
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  file_picker: ^13.3.1
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.6
+  intl: ^0.20.3
+  open_filex: ^5.0.0
+  uuid: ^4.6.0
+  permission_handler: ^13.0.2
+  crypto: ^3.0.8
+  flutter_local_notifications: ^22.3.3
+  local_auth: ^3.0.2
+  desktop_drop: ^0.8.0
+  camera: ^0.12.2
+  camera_windows: ^0.3.0+1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  shaders:
+    - shaders/liquid_glass.frag
+    - shaders/glass.frag
+  assets:
+    - assets/images/
