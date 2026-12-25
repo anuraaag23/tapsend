@@ -1,0 +1,192 @@
+name: Build Tap Send for Apple (iOS & macOS), Linux and Android
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Analyze & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Analyze & Run Tests
+        run: |
+          flutter analyze --no-pub
+          flutter test --no-pub -r compact
+
+  build-ios:
+    name: Build iOS IPA (Unsigned)
+    needs: verify
+    runs-on: macos-15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Build iOS Application (Unsigned, Obfuscated IPA)
+        run: |
+          flutter build ios --release --no-codesign --obfuscate --split-debug-info=build/debug-info/ios
+          cd build/ios/iphoneos
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R Runner.app Payload/
+          zip -ry "TapSend-iOS.ipa" Payload
+          mv "TapSend-iOS.ipa" ../../../"TapSend-iOS.ipa"
+
+      - name: Upload iOS IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TapSend-iOS-IPA
+          path: TapSend-iOS.ipa
+          retention-days: 30
+
+  build-macos:
+    name: Build macOS Desktop App (Ad-hoc Signed)
+    needs: verify
+    runs-on: macos-15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Build macOS Application (Obfuscated & Ad-hoc Signed)
+        run: |
+          flutter build macos --release --obfuscate --split-debug-info=build/debug-info/macos
+          cd build/macos/Build/Products/Release
+          codesign --deep --force --sign - "Tap Send.app"
+          ditto -c -k --sequesterRsrc --keepParent "Tap Send.app" "../../../../../TapSend-macOS.zip"
+
+      - name: Upload macOS App Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TapSend-macOS-Desktop
+          path: TapSend-macOS.zip
+          retention-days: 30
+
+  build-linux:
+    name: Build Linux Desktop App (x64 tar.gz)
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libglib2.0-dev \
+            libgdk-pixbuf-2.0-dev libnotify-dev \
+            default-jdk-headless
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Enable Linux Desktop & Install Dependencies
+        run: |
+          flutter config --enable-linux-desktop
+          flutter pub get
+
+      - name: Build Linux Release Bundle & Package tar.gz
+        run: |
+          flutter build linux --release --no-pub --obfuscate --split-debug-info=build/debug-info/linux
+          cp linux/packaging/com.tapsend.app.desktop build/linux/x64/release/bundle/
+          cp linux/packaging/install.sh build/linux/x64/release/bundle/
+          chmod +x build/linux/x64/release/bundle/install.sh
+          tar -czf TapSend-linux-x64.tar.gz -C build/linux/x64/release/bundle .
+
+      - name: Upload Linux Desktop Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TapSend-Linux-Desktop
+          path: TapSend-linux-x64.tar.gz
+          retention-days: 30
+
+  build-android:
+    name: Build Android APKs (Split + Universal)
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Decode Release Keystore (if configured in secrets)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
+            echo "Release keystore decoded."
+          else
+            echo "No ANDROID_KEYSTORE_BASE64 secret configured; building unsigned release APKs (expected for forks)."
+          fi
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Build Obfuscated Universal & Split-ABI APKs
+        env:
+          TAPSEND_KEYSTORE_PATH: release.jks
+          TAPSEND_KEYSTORE_PASSWORD: ${{ secrets.TAPSEND_KEYSTORE_PASSWORD }}
+          TAPSEND_KEY_ALIAS: ${{ secrets.TAPSEND_KEY_ALIAS }}
+          TAPSEND_KEY_PASSWORD: ${{ secrets.TAPSEND_KEY_PASSWORD }}
+        run: |
+          flutter build apk --release --no-pub --obfuscate --split-debug-info=build/debug-info/android
+          flutter build apk --release --no-pub --obfuscate --split-debug-info=build/debug-info/android --split-per-abi
+
+      - name: Upload Android APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: TapSend-Android-APKs
+          path: build/app/outputs/flutter-apk/*.apk
+          retention-days: 30
