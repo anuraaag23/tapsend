@@ -7,14 +7,14 @@
 **Zero-Cloud Peer-to-Peer Chat, HD Voice & Video Calls, Auto-Resuming File Transfers, and Off-Grid Bluetooth Mesh**
 
 [![Version](https://img.shields.io/badge/Version-v1.0.48-2FB87E?style=for-the-badge)](https://github.com/anuraaag23/tapsend/releases/latest)
-[![Platform](https://img.shields.io/badge/Platforms-Android%20%7C%20TV%20%7C%20Windows%20x64%20%7C%20Linux%20x64%20%7C%20iOS%20%28.ipa%29-3E8FB8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/anuraaag23/tapsend/releases/latest)
+[![Platform](https://img.shields.io/badge/Platforms-Android%20%7C%20TV%20%7C%20Win%20%7C%20Linux%20%7C%20iOS%20%7C%20macOS-3E8FB8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/anuraaag23/tapsend/releases/latest)
 [![Zero Cloud](https://img.shields.io/badge/Privacy-Zero%20Cloud%20%7C%20Zero%20Ads-163832?style=for-the-badge)](docs/PRIVACY_POLICY.md)
 [![License](https://img.shields.io/badge/License-MIT%20%28Open%20Source%29-2FB87E?style=for-the-badge)](LICENSE)
 
 <br />
 
 <a href="https://github.com/anuraaag23/tapsend/releases/latest">
-  <img src="https://img.shields.io/badge/Download%20Latest-Tap%20Send%20v1.0.48%20(Android%2C%20Windows%20%26%20Linux)-2FB87E?style=for-the-badge&logo=android&logoColor=white" alt="Download Tap Send v1.0.48" height="40" />
+  <img src="https://img.shields.io/badge/Download%20Latest-Tap%20Send%20v1.0.48%20(All%20Platforms)-2FB87E?style=for-the-badge&logo=android&logoColor=white" alt="Download Tap Send v1.0.48" height="40" />
 </a>
 
 <br /><br />
@@ -97,7 +97,7 @@
 | Feature | **Tap Send** | **LocalSend** | **AirDrop** | **Quick Share** | **KDE Connect** | **SHAREit** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Direct Wi-Fi File Transfer** | Yes | Yes | Yes | Yes | Yes | Yes |
-| **Platforms** | Android, TV, Windows, Linux, iOS | Cross-platform | Apple | Android, Win | Cross-platform | Android, iOS, Win |
+| **Platforms** | Android, TV, Windows, Linux, iOS, macOS | Cross-platform | Apple | Android, Win | Cross-platform | Android, iOS, Win |
 | **30-Min Auto-Resume** | **Yes** | No | No | Partial | No | Partial |
 | **Persistent Chat + Receipts** | **Yes** | Text only | No | No | SMS/Ping | Limited |
 | **Zero-Cloud Voice & Video Calls** | **Yes** | No | No | No | No | No |
@@ -126,13 +126,14 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 
 | Platform / Architecture | Release Asset | Size | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| **Android 64-bit ARM** *(phones, tablets & TVs — recommended)* | **[TapSend-v1.0.48-android-arm64-v8a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-arm64-v8a.apk)** | `20.37 MB` (`21,362,717` B) | `E166A848135B95C417B594E0B61BECC71A490D2C9066A5A3DAC2F148D22E0070` |
-| **Android 32-bit ARM** *(older phones & TV boxes)* | **[TapSend-v1.0.48-android-armeabi-v7a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-armeabi-v7a.apk)** | `17.89 MB` (`18,756,237` B) | `0C585B11FCE72962B6B62CCDA11233AAFD7912D2CCBD4AE90C10BADAD1EA80D7` |
-| **Android x86_64** *(64-bit Intel/AMD & emulators)* | **[TapSend-v1.0.48-android-x86_64.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-x86_64.apk)** | `21.97 MB` (`23,033,883` B) | `9D4AA0147C3ED3401816D218CEE0F0D4C6265CBCEBBD2795F9514CD27BD01829` |
-| **Android Universal** *(all supported ABIs combined)* | **[TapSend-v1.0.48-android.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android.apk)** | `54.73 MB` (`57,392,099` B) | `4E0DAA0294EC39C753948F7E38851A02700C1B58608077706D03B3B43908D395` |
-| **Windows 10/11 (x64 Portable)** | **[TapSend-v1.0.48-windows-x64.zip](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-windows-x64.zip)** | `12.25 MB` (`12,846,748` B) | `6A31818D91F28F2E051FCA3855399C7E6B6F337967D69F2CDBE69693FCC9ED09` |
-| **Linux (x64 GTK 3)** | **[TapSend-v1.0.48-linux-x64.tar.gz](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-linux-x64.tar.gz)** | `9.68 MB` (`10,148,517` B) | `7EE42C9128061014708E48090C0E4811C7BF795AA593D429765F66808705862D` |
-| **iOS (iPhone / iPad — Unsigned `.ipa`)** | **[TapSend-v1.0.48-ios-unsigned.ipa](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-ios-unsigned.ipa)** | `8.21 MB` (`8,603,992` B) | `611E24303B6DD4227CFBBB4899564345790D43AF9437364C87906390DC53B8F5` |
+| **Android 64-bit ARM** *(phones, tablets & TVs — recommended)* | **[TapSend-v1.0.48-android-arm64-v8a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-arm64-v8a.apk)** | `20.37 MB` (`21,362,717` B) | `7DAA05A88A1311E225D8DDC53537C3C6034E88F6D22BFC5F6DB4472587A44F43` |
+| **Android 32-bit ARM** *(older phones & TV boxes)* | **[TapSend-v1.0.48-android-armeabi-v7a.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-armeabi-v7a.apk)** | `17.89 MB` (`18,756,237` B) | `94E3EE18AC55429EF30FBE989E4E9639FDD0A1F031AC4C6B5971EFD81180DBD0` |
+| **Android x86_64** *(64-bit Intel/AMD & emulators)* | **[TapSend-v1.0.48-android-x86_64.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android-x86_64.apk)** | `21.97 MB` (`23,033,883` B) | `22B9BB8DE5E922B270128E5A56078B0B4D7E859C91E649EDC31804BC58F19414` |
+| **Android Universal** *(all supported ABIs combined)* | **[TapSend-v1.0.48-android.apk](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-android.apk)** | `54.73 MB` (`57,392,099` B) | `173771FD8537EF07BB2A63CD6D248B3C23E33EDB8E13192BF904640AF7C6EEC4` |
+| **Windows 10/11 (x64 Portable)** | **[TapSend-v1.0.48-windows-x64.zip](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-windows-x64.zip)** | `12.25 MB` (`12,847,999` B) | `A6687AEC652A72263A461D592153B482E89234DD6AF9CB21F87CCFC8BA5DED73` |
+| **Linux (x64 GTK 3)** | **[TapSend-v1.0.48-linux-x64.tar.gz](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-linux-x64.tar.gz)** | `9.79 MB` (`10,268,425` B) | `7C7593BE85AB5F1E942CDB759344527A63E60E18162AC36228486CB807445ECD` |
+| **iOS (iPhone / iPad — Unsigned `.ipa`)** | **[TapSend-v1.0.48-ios-unsigned.ipa](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-ios-unsigned.ipa)** | `8.21 MB` (`8,604,680` B) | `3E7198FF9C2F5DBD8AD0E08C37721347FC93C6FA29B10DF6A0E0D76449A95CB5` |
+| **macOS (Ad-hoc Signed `.app` in `.zip`)** | **[TapSend-v1.0.48-macos-ad-hoc.zip](https://github.com/anuraaag23/tapsend/releases/download/v1.0.48/TapSend-v1.0.48-macos-ad-hoc.zip)** | `18.96 MB` (`19,880,729` B) | `BCD81A551681B06144BC726B2F0712DD6351ACF5CBBDFCEB3C7133BEFFED21AD` |
 
 - **Android TV / Google TV / Fire TV setup:** All **4 Android APKs** above are now unified for phones, tablets, **and** Android TV / Google TV / Fire TV — each includes the Leanback home-screen banner (`tv_banner`), `touchscreen required=false`, and `camera.any required=false`. Pick the matching ABI (`arm64-v8a` for most newer TVs, `armeabi-v7a` for older 32-bit TV boxes, or the Universal APK if unsure) and sideload via *Send Files to TV*, USB flash drive + file manager, or `adb connect <TV_IP>:5555 && adb install <apk>`. *(For remote-only TVs without a touch/air-mouse pointer, a USB/Bluetooth mouse or remote cursor app may be helpful for fine controls.)*
 
@@ -141,7 +142,7 @@ Read the complete architecture guide: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS
 - **Android background & off-grid BLE:** By default, closing Tap Send leaves zero ongoing notification in the shade (relying on zero-notification hardware BLE wake filters). An opt-in **24/7 Off-Grid BLE Service** toggle is available under **Settings → Hybrid Transport & Bluetooth Mesh** for users who want continuous off-grid Bluetooth Mesh after closing the app.
 - **Android requirements:** Android 7.0+ (API 24+), Wi-Fi or hotspot for full-speed transfers & calls, Bluetooth optional for Hybrid/BLE Mesh. *(Flutter release AOT supports `arm64-v8a`, `armeabi-v7a`, and `x86_64`; 32-bit `x86` release builds are not supported.)*
 - **iOS setup (unsigned `.ipa`):** Built on GitHub Actions `macos-15`. Sideload `TapSend-v1.0.48-ios-unsigned.ipa` with **Sideloadly** (Windows/macOS), **AltStore**, or **SideStore** using your Apple ID (enable **Developer Mode** on iOS 16+, Trust your profile under *Settings → General → VPN & Device Management*, and grant **Local Network**; free Apple IDs expire every 7 days).
-- **macOS:** Source target exists; prebuilt `.app`/`.zip` is pending macOS runner capacity in GitHub Actions.
+- **macOS setup (ad-hoc signed `.zip`):** Built on GitHub Actions `macos-15`. Extract `TapSend-v1.0.48-macos-ad-hoc.zip`, move `Tap Send.app` into `/Applications`, and on first launch run `xattr -cr "/Applications/Tap Send.app"` (or Right-click → Open) if Gatekeeper warns about ad-hoc signing.
 
 ---
 
