@@ -406,22 +406,38 @@ class StorageService extends ChangeNotifier {
     }
   }
 
-  Future<void> clearChat(String peerId) async {
-    _chatCache.remove(peerId);
-    final file = _chatFileForPeer(peerId);
-    if (file != null) {
-      _peerIdByFileKey.remove(_chatFileKey(peerId));
+  Future<void> clearChat(String peerId) {
+    final prev = _peerWriteQueues[peerId] ?? Future<void>.value();
+    final completer = Completer<void>();
+    late final Future<void> next;
+    next = prev.catchError((_) {}).then((_) async {
       try {
-        if (await file.exists()) await file.delete();
-      } catch (_) {}
-      try {
-        final tmp = File('${file.path}.tmp');
-        if (await tmp.exists()) await tmp.delete();
-      } catch (_) {}
-    }
-    await _prefs.remove('$_messagesPrefix$peerId');
-    await _prefs.remove('$_legacyMessagesPrefix$peerId');
-    _emitMessagesChanged(peerId);
+        _chatCache.remove(peerId);
+        final file = _chatFileForPeer(peerId);
+        if (file != null) {
+          _peerIdByFileKey.remove(_chatFileKey(peerId));
+          try {
+            if (await file.exists()) await file.delete();
+          } catch (_) {}
+          try {
+            final tmp = File('${file.path}.tmp');
+            if (await tmp.exists()) await tmp.delete();
+          } catch (_) {}
+        }
+        await _prefs.remove('$_messagesPrefix$peerId');
+        await _prefs.remove('$_legacyMessagesPrefix$peerId');
+        _emitMessagesChanged(peerId);
+        completer.complete();
+      } catch (e, st) {
+        completer.completeError(e, st);
+      } finally {
+        if (identical(_peerWriteQueues[peerId], next)) {
+          _peerWriteQueues.remove(peerId);
+        }
+      }
+    });
+    _peerWriteQueues[peerId] = next;
+    return completer.future;
   }
 
   @override
@@ -524,6 +540,10 @@ class StorageService extends ChangeNotifier {
 
   Future<void> clearAllChats() async {
     try {
+      final pending = List<Future<void>>.from(_peerWriteQueues.values);
+      if (pending.isNotEmpty) {
+        await Future.wait(pending.map((f) => f.catchError((_) {})));
+      }
       _chatCache.clear();
       _peerIdByFileKey.clear();
       final dir = _chatDir;

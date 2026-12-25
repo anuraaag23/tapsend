@@ -94,6 +94,7 @@ class _MessageBubbleState extends State<MessageBubble>
 
   static const double _replyTriggerDistance = 44.0;
   static const double _replyMaxDrag = 68.0;
+  static final DateFormat _timeFmt = DateFormat('hh:mm a');
 
   void _disposeLinkRecognizers() {
     for (final rec in _linkRecognizers) {
@@ -292,11 +293,11 @@ class _MessageBubbleState extends State<MessageBubble>
   Future<void> _refreshLocalFileExists() async {
     final path = widget.message.filePath;
     if (path == null || path.isEmpty) {
-      if ((_hasLocalFile || !_checkedOnce) && mounted) {
+      _checkedFilePath = null;
+      _checkedOnce = true;
+      if (_hasLocalFile && mounted) {
         setState(() {
-          _checkedFilePath = null;
           _hasLocalFile = false;
-          _checkedOnce = true;
         });
       }
       return;
@@ -438,7 +439,7 @@ class _MessageBubbleState extends State<MessageBubble>
     final isDark = LiquidGlassTheme.isDark(context);
     final isMe = widget.message.isMe;
     final isBle = widget.message.transport == 'bluetooth';
-    final timeStr = DateFormat('hh:mm a').format(widget.message.timestamp);
+    final timeStr = _timeFmt.format(widget.message.timestamp);
     final accent = isBle ? LiquidGlassTheme.systemCyan : LiquidGlassTheme.primary;
 
     final Color bubbleColor;
@@ -1323,7 +1324,7 @@ class _MessageBubbleState extends State<MessageBubble>
     final isCancelled = callStatus == 'cancelled';
     final isOutgoing = widget.message.isMe;
     final duration = widget.message.callDuration ?? 0;
-    final timeStr = DateFormat('hh:mm a').format(widget.message.timestamp);
+    final timeStr = _timeFmt.format(widget.message.timestamp);
 
     final Color iconColor = (isMissed || isDeclined)
         ? LiquidGlassTheme.alertSurface(context)

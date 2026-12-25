@@ -43,7 +43,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   // On Windows login autostart (--minimized), launch the lightweight native tray
   // daemon directly and exit without initializing Flutter, Dart, Skia, or GPU.
-  if (start_minimized && TrayLaunchDaemon(TrayGetCurrentExeDir(), 0, false, true)) {
+  if (start_minimized && TrayLaunchDaemon(TrayGetCurrentExeDir(), ::GetCurrentProcessId(), false, true)) {
     if (hMutex) {
       ::CloseHandle(hMutex);
     }

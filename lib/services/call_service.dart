@@ -1029,6 +1029,11 @@ class CallService extends ChangeNotifier with WidgetsBindingObserver {
         NotificationService().cancelCallNotification();
         return;
       }
+      if (_state == CallState.connected ||
+          _state == CallState.outgoing ||
+          _state == CallState.incoming) {
+        return;
+      }
     }
 
     _callAttemptToken++;
@@ -1173,6 +1178,13 @@ class CallService extends ChangeNotifier with WidgetsBindingObserver {
         notifyListeners();
       }
     } else if (action == 'answer') {
+      final incomingCallId = signal['callId']?.toString() ?? '';
+      if (_activeCallId != null &&
+          _activeCallId!.isNotEmpty &&
+          incomingCallId.isNotEmpty &&
+          incomingCallId != _activeCallId) {
+        return;
+      }
       transferService.clearPendingCallOffer(_activePeer?.id);
       if ((_state == CallState.outgoing || _state == CallState.connected) &&
           matchesActivePeer()) {
@@ -1291,7 +1303,7 @@ class CallService extends ChangeNotifier with WidgetsBindingObserver {
     HapticFeedback.selectionClick();
     notifyListeners();
     unawaited(NativeAudioService.setAudioOutput(type).then((_) {
-      if (!_isVideo) {
+      if (_state == CallState.connected && !_isVideo) {
         NativeAudioService.setProximityScreenOff(type == 'earpiece');
       }
     }).catchError((_) {}));
@@ -1464,14 +1476,29 @@ class CallService extends ChangeNotifier with WidgetsBindingObserver {
     _isConnectingVideoSocket = true;
     try {
       _closeOutgoingVideoSocket();
-      final port = peer.port > 1024 ? peer.port : settings.httpPort;
+      final port = (peer.port > 1024 && peer.port <= 65535)
+          ? peer.port
+          : settings.httpPort;
       final wsUrl = Uri(scheme: 'ws', host: peer.ip, port: port, path: '/api/video_ws');
       for (int attempt = 0; attempt < 5; attempt++) {
         if (_state != CallState.connected || !_isVideo || _activePeer?.ip != peer.ip) {
           return;
         }
         try {
-          final ws = await WebSocket.connect(wsUrl.toString()).timeout(const Duration(seconds: 2));
+          var timedOut = false;
+          final connectFuture = WebSocket.connect(wsUrl.toString());
+          unawaited(connectFuture.then((lateWs) {
+            if (timedOut) {
+              lateWs.close().catchError((_) {});
+            }
+          }).catchError((_) {}));
+          final ws = await connectFuture.timeout(
+            const Duration(seconds: 2),
+            onTimeout: () {
+              timedOut = true;
+              throw TimeoutException('Video WebSocket connect timed out');
+            },
+          );
           if (_state != CallState.connected || !_isVideo || _activePeer?.ip != peer.ip) {
             await ws.close().catchError((_) {});
             return;

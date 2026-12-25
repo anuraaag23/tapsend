@@ -453,14 +453,20 @@ class _LiquidGlassTapButtonState extends State<LiquidGlassTapButton> {
       width: widget.width,
       height: widget.height,
       borderRadius: widget.borderRadius,
-      glassStrength: widget.glassStrength,
-      tintColor: widget.tintColor,
-      accentWetColor: widget.accentWetColor,
+      glassStrength: enabled ? widget.glassStrength : widget.glassStrength * 0.55,
+      tintColor: enabled
+          ? widget.tintColor
+          : widget.tintColor?.withValues(alpha: (widget.tintColor!.a * 0.5).clamp(0.0, 1.0)),
+      accentWetColor: enabled
+          ? widget.accentWetColor
+          : widget.accentWetColor?.withValues(alpha: (widget.accentWetColor!.a * 0.5).clamp(0.0, 1.0)),
       padding: widget.padding,
       liveBlur: false,
       child: Center(
         widthFactor: widget.width == null ? 1.0 : null,
-        child: widget.child,
+        child: enabled
+            ? widget.child
+            : Opacity(opacity: 0.48, child: widget.child),
       ),
     );
 
@@ -474,12 +480,7 @@ class _LiquidGlassTapButtonState extends State<LiquidGlassTapButton> {
       stretchIntensity: widget.stretchIntensity,
       borderRadius: radius,
       semanticLabel: widget.semanticLabel,
-      child: enabled
-          ? glassBody
-          : Opacity(
-              opacity: 0.48,
-              child: glassBody,
-            ),
+      child: glassBody,
     );
   }
 }
@@ -519,31 +520,46 @@ class LiquidGlassProminentButton extends StatelessWidget {
     final grad = gradient ?? LiquidGlassTheme.primaryGradient();
     final glow = glowColor ?? LiquidGlassTheme.primary;
 
+    final effectiveGrad = enabled || grad is! LinearGradient
+        ? grad
+        : LinearGradient(
+            begin: grad.begin,
+            end: grad.end,
+            stops: grad.stops,
+            tileMode: grad.tileMode,
+            transform: grad.transform,
+            colors: grad.colors
+                .map((c) => c.withValues(alpha: (c.a * 0.5).clamp(0.0, 1.0)))
+                .toList(),
+          );
+
     final btnBody = Container(
       height: height,
       padding: padding ??
           const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        gradient: grad,
+        gradient: effectiveGrad,
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.44),
+          color: Colors.white.withValues(alpha: enabled ? 0.44 : 0.22),
           width: 0.9,
         ),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: glow.withValues(alpha: 0.36),
+            color: glow.withValues(alpha: enabled ? 0.36 : 0.14),
             blurRadius: 18,
             offset: const Offset(0, 7),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.14),
+            color: Colors.black.withValues(alpha: enabled ? 0.14 : 0.06),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: Center(child: child),
+      child: Center(
+        child: enabled ? child : Opacity(opacity: 0.55, child: child),
+      ),
     );
 
     return RubberElasticTap(
@@ -555,12 +571,7 @@ class LiquidGlassProminentButton extends StatelessWidget {
       stretchIntensity: stretchIntensity,
       borderRadius: BorderRadius.circular(radius),
       semanticLabel: semanticLabel,
-      child: enabled
-          ? btnBody
-          : Opacity(
-              opacity: 0.5,
-              child: btnBody,
-            ),
+      child: btnBody,
     );
   }
 

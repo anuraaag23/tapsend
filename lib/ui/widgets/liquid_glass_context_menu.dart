@@ -823,8 +823,11 @@ class _LiquidGlassContextOverlayState<T>
   }
 
   bool _actionDispatched = false;
+  bool _isClosing = false;
 
   void _closeMenu([T? result]) {
+    if (_isClosing) return;
+    _isClosing = true;
     if (Navigator.of(context).canPop()) {
       Navigator.of(context).pop<T>(result);
     }
@@ -1564,12 +1567,14 @@ class _LiquidGlassContextOverlayState<T>
                         ? 1.24 - 0.24 * iconOp
                         : 1.0 + 0.32 * (1.0 - iconOp);
                     return Center(
-                      child: Opacity(
-                        opacity: iconOp,
-                        child: Transform.scale(
-                          scale: iconScale,
-                          child: glyphChild,
-                        ),
+                      child: Transform.scale(
+                        scale: iconScale,
+                        child: iconOp >= 0.99
+                            ? glyphChild
+                            : Opacity(
+                                opacity: iconOp,
+                                child: glyphChild,
+                              ),
                       ),
                     );
                   },

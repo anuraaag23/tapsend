@@ -162,6 +162,7 @@ class NotificationService {
   void Function()? onNotificationCallTap;
   void Function(bool visible)? onWindowVisibilityChanged;
 
+  String? allowedSaveDirectory;
   final Map<String, Set<int>> _peerNotificationIds = {};
   final Map<String, List<Message>> _peerMessageHistory = {};
   final Map<String, int> _transferProgressTokens = {};
@@ -236,13 +237,16 @@ class NotificationService {
       _winDesktopChannel.setMethodCallHandler((call) async {
         if (call.method == 'onNotificationTap') {
           final payload = call.arguments?.toString() ?? '';
-          _onNotificationTap(
-            NotificationResponse(
-              notificationResponseType:
-                  NotificationResponseType.selectedNotification,
-              payload: payload,
-            ),
+          final resp = NotificationResponse(
+            notificationResponseType:
+                NotificationResponseType.selectedNotification,
+            payload: payload,
           );
+          if (_onNotificationChatTap != null) {
+            _onNotificationTap(resp);
+          } else {
+            _pendingLaunchResponse = resp;
+          }
         } else if (call.method == 'onWindowVisibilityChanged') {
           final visible = call.arguments == true;
           if (!visible) {
@@ -526,12 +530,33 @@ class NotificationService {
     }
   }
 
+  Future<bool> _isAllowedLocalFilePath(String candidatePath) async {
+    final baseDir = allowedSaveDirectory?.trim() ?? '';
+    if (baseDir.isEmpty) return false;
+    try {
+      final rootResolved = await Directory(baseDir).resolveSymbolicLinks();
+      final targetResolved = await File(candidatePath).resolveSymbolicLinks();
+      final sep = Platform.pathSeparator;
+      var rootNorm = rootResolved.endsWith(sep) ? rootResolved : '$rootResolved$sep';
+      var targetNorm = targetResolved;
+      if (Platform.isWindows) {
+        rootNorm = rootNorm.toLowerCase();
+        targetNorm = targetNorm.toLowerCase();
+      }
+      return targetNorm.startsWith(rootNorm);
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _openLocalFileOrWarn(
     String filePath, {
     String? fallbackPeerId,
   }) async {
     final trimmed = filePath.trim();
-    if (trimmed.isNotEmpty && await File(trimmed).exists()) {
+    if (trimmed.isNotEmpty &&
+        await File(trimmed).exists() &&
+        await _isAllowedLocalFilePath(trimmed)) {
       try {
         final result = await OpenFilex.open(trimmed);
         if (result.type == ResultType.done ||

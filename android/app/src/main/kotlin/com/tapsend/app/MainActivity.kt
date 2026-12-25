@@ -68,6 +68,8 @@ class MainActivity : FlutterFragmentActivity() {
         @Volatile
         private var activeMethodChannel: MethodChannel? = null
         @Volatile
+        private var activeActivityInstance: java.lang.ref.WeakReference<MainActivity>? = null
+        @Volatile
         private var sharedBleMeshManager: BleMeshManager? = null
         @Volatile
         private var sharedNetworkCallback: ConnectivityManager.NetworkCallback? = null
@@ -113,6 +115,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        activeActivityInstance = java.lang.ref.WeakReference(this)
         if (!TapSendService.shouldRunForegroundNow(this)) {
             TapSendService.stop(this)
         }
@@ -1328,6 +1331,7 @@ class MainActivity : FlutterFragmentActivity() {
                     val rawIps = call.argument<List<Any?>>("ips") ?: emptyList()
                     val ips = rawIps.mapNotNull { it?.toString() }
                     val port = call.argument<Int>("port") ?: 45456
+                    val beaconPort = call.argument<Int>("beaconPort") ?: 45455
                     val timeoutMs = call.argument<Int>("timeoutMs") ?: 280
                     val wakeBytes = call.argument<ByteArray>("wakeBytes")
                     val iface = call.argument<String>("iface")
@@ -1335,6 +1339,7 @@ class MainActivity : FlutterFragmentActivity() {
                         val res = NativeNetworkHelper.probeSubnetHosts(
                             ips = ips,
                             tapSendPort = port,
+                            beaconPort = beaconPort,
                             timeoutMs = timeoutMs,
                             wakeBytes = wakeBytes,
                             allowedIface = iface,
@@ -2880,9 +2885,13 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        val isActiveOwner = activeActivityInstance?.get() == this
+        if (isActiveOwner) {
+            activeActivityInstance = null
+        }
         val runInBackground = TapSendService.shouldRunInBackground(this)
         val keepBlePersistent = TapSendService.isBleMeshPersistentEnabled(this)
-        if (!isChangingConfigurations) {
+        if (!isChangingConfigurations && isActiveOwner) {
             TapSendService.isActivityVisible = false
             if (isFinishing) {
                 TapSendService.hasOngoingTransfer = false
@@ -2890,7 +2899,7 @@ class MainActivity : FlutterFragmentActivity() {
             }
             TapSendService.stopIfIdle(this)
         }
-        if (!isChangingConfigurations && (isFinishing || !isCallActive)) {
+        if (!isChangingConfigurations && isActiveOwner && (isFinishing || !isCallActive)) {
             stopAudioStream()
             ringtone?.stop()
             ringtone = null
@@ -2898,7 +2907,7 @@ class MainActivity : FlutterFragmentActivity() {
         if (proximityWakeLock?.isHeld == true) {
             proximityWakeLock?.release()
         }
-        if (!isChangingConfigurations && !keepBlePersistent && (isFinishing || !runInBackground)) {
+        if (!isChangingConfigurations && isActiveOwner && !keepBlePersistent && (isFinishing || !runInBackground)) {
             sharedBleMeshManager?.dispose()
             sharedBleMeshManager = null
             releaseAppRuntimeLocks()

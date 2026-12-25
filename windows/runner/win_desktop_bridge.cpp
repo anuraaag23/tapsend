@@ -598,9 +598,11 @@ WinDesktopBridge::WinDesktopBridge(HWND hwnd,
             if (attrs != INVALID_FILE_ATTRIBUTES) break;
             const size_t sep = target.find_last_of(L"\\/");
             if (sep == std::wstring::npos || sep == 0) break;
-            target = (sep == 2 && target[1] == L':')
-                         ? target.substr(0, 3)
-                         : target.substr(0, sep);
+            const std::wstring next = (sep == 2 && target[1] == L':')
+                                          ? target.substr(0, 3)
+                                          : target.substr(0, sep);
+            if (next == target) break;
+            target = next;
           }
           ULARGE_INTEGER free_avail{};
           if (!target.empty() &&

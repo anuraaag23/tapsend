@@ -167,36 +167,13 @@ class NetworkService extends ChangeNotifier {
     }
   }
 
-  String? _lookupArpMac(String ip) {
-    if (_arpTable.containsKey(ip)) {
-      return _arpTable[ip];
-    }
-    if (Platform.isAndroid || Platform.isLinux) {
-      try {
-        final arpFile = File('/proc/net/arp');
-        if (arpFile.existsSync()) {
-          final lines = arpFile.readAsLinesSync();
-          for (var i = 1; i < lines.length; i++) {
-            final parts = lines[i].trim().split(RegExp(r'\s+'));
-            if (parts.length >= 4) {
-              final entryIp = parts[0];
-              final flags = parts[2];
-              final mac = parts[3];
-              if (flags == '0x2' && mac != '00:00:00:00:00:00') {
-                _arpTable[entryIp] = mac.toLowerCase();
-              }
-            }
-          }
-        }
-      } catch (_) {}
-    }
-    return _arpTable[ip];
-  }
+  String? _lookupArpMac(String ip) => _arpTable[ip];
 
   void _debouncedNotify() {
     if (_disposed) return;
-    _debounceNotifyTimer?.cancel();
+    if (_debounceNotifyTimer != null) return;
     _debounceNotifyTimer = Timer(const Duration(milliseconds: 120), () {
+      _debounceNotifyTimer = null;
       _safeNotifyListeners();
     });
   }
@@ -270,6 +247,10 @@ class NetworkService extends ChangeNotifier {
       if (_cleanupElapsedSec % ipCheckInterval < stepSec) {
         updateLocalIp();
       }
+      if (_isWifiConnected && !_isCallActive) {
+        if (_listenSocket == null) unawaited(_startListener());
+        if (_broadcastSocket == null) unawaited(_startBroadcaster());
+      }
       if (!_isLowPowerBackground && !_isRadarRealtimeActive && _cleanupElapsedSec % 12 == 0) {
         _harvestNeighborCache();
       }
@@ -340,23 +321,41 @@ class NetworkService extends ChangeNotifier {
     }
   }
 
-  void setRadarRealtimeActive(bool active) {
+  final Set<String> _radarRealtimeOwners = {};
+
+  void setRadarRealtimeActive(bool active, {String owner = 'default'}) {
     if (_disposed) return;
-    if (_isRadarRealtimeActive == active) {
-      if (active && !_isLowPowerBackground) {
-        unawaited(scanSubnetForWifiDevices(force: !Platform.isWindows));
+    if (active) {
+      _radarRealtimeOwners.add(owner);
+    } else {
+      _radarRealtimeOwners.remove(owner);
+    }
+    final shouldBeActive = _radarRealtimeOwners.isNotEmpty;
+    if (_isRadarRealtimeActive == shouldBeActive) {
+      if (active && shouldBeActive && !_isLowPowerBackground) {
+        final allowForce = !Platform.isWindows ||
+            _lastTcpProbeAt == null ||
+            DateTime.now().difference(_lastTcpProbeAt!) >= const Duration(seconds: 10);
+        unawaited(scanSubnetForWifiDevices(force: allowForce));
       }
       return;
     }
-    _isRadarRealtimeActive = active;
+    _isRadarRealtimeActive = shouldBeActive;
     _radarRealtimeTimer?.cancel();
     _radarRealtimeTimer = null;
-    if (!active) return;
+    if (!shouldBeActive) {
+      _burstTimer?.cancel();
+      _burstTimer = null;
+      return;
+    }
 
     _realtimeTick = 0;
     if (!_isLowPowerBackground) {
       broadcastBurst();
-      unawaited(scanSubnetForWifiDevices(force: !Platform.isWindows));
+      final allowForce = !Platform.isWindows ||
+          _lastTcpProbeAt == null ||
+          DateTime.now().difference(_lastTcpProbeAt!) >= const Duration(seconds: 10);
+      unawaited(scanSubnetForWifiDevices(force: allowForce));
     }
 
     _radarRealtimeTimer = Timer.periodic(const Duration(milliseconds: 4500), (_) {
@@ -427,10 +426,15 @@ class NetworkService extends ChangeNotifier {
     }
   }
 
+  Timer? _burstTimer;
+
   void broadcastBurst() {
+    if (_disposed || skipNetworkIoForTest) return;
     _sendBeacon();
-    Future.delayed(const Duration(milliseconds: 250), () {
-      if (_isWifiConnected) _sendBeacon();
+    _burstTimer?.cancel();
+    _burstTimer = Timer(const Duration(milliseconds: 250), () {
+      _burstTimer = null;
+      if (!_disposed && _isWifiConnected) _sendBeacon();
     });
   }
 
@@ -919,7 +923,7 @@ class NetworkService extends ChangeNotifier {
         (RawSocketEvent event) {
           if (event == RawSocketEvent.read) {
             int count = 0;
-            while (count < 10) {
+            while (count < 128) {
               final datagram = socket.receive();
               if (datagram == null) break;
               count++;
@@ -1676,27 +1680,31 @@ class NetworkService extends ChangeNotifier {
       sock.broadcastEnabled = true;
       final sub = sock.listen((event) {
         if (event != RawSocketEvent.read || _disposed) return;
-        final dg = sock?.receive();
-        if (dg == null) return;
-        final senderIp = dg.address.address;
-        if (isSelfIp(senderIp) || !isPrivateLanIpv4(senderIp)) return;
-        final parsed = parseMdnsResponse(Uint8List.fromList(dg.data));
-        if (parsed == null) return;
-        if (parsed.name != null && parsed.name!.isNotEmpty) {
-          _mdnsDeviceNames[senderIp] = parsed.name!;
+        int count = 0;
+        while (count < 128) {
+          final dg = sock?.receive();
+          if (dg == null) break;
+          count++;
+          final senderIp = dg.address.address;
+          if (isSelfIp(senderIp) || !isPrivateLanIpv4(senderIp)) continue;
+          final parsed = parseMdnsResponse(Uint8List.fromList(dg.data));
+          if (parsed == null) continue;
+          if (parsed.name != null && parsed.name!.isNotEmpty) {
+            _mdnsDeviceNames[senderIp] = parsed.name!;
+          }
+          if (parsed.platformHint != null && parsed.platformHint!.isNotEmpty) {
+            _mdnsDevicePlatforms[senderIp] = parsed.platformHint!;
+          }
+          final inferredPlat = inferNonAppPlatform(
+            name: parsed.name,
+            hintPlatform: parsed.platformHint,
+          );
+          _registerDiscoveredWifiDevice(
+            senderIp,
+            customName: parsed.name,
+            hintPlatform: inferredPlat == 'unknown' ? null : inferredPlat,
+          );
         }
-        if (parsed.platformHint != null && parsed.platformHint!.isNotEmpty) {
-          _mdnsDevicePlatforms[senderIp] = parsed.platformHint!;
-        }
-        final inferredPlat = inferNonAppPlatform(
-          name: parsed.name,
-          hintPlatform: parsed.platformHint,
-        );
-        _registerDiscoveredWifiDevice(
-          senderIp,
-          customName: parsed.name,
-          hintPlatform: inferredPlat == 'unknown' ? null : inferredPlat,
-        );
       });
       sock.send(
         buildMdnsMultiServiceQuery(),
@@ -2094,12 +2102,13 @@ class NetworkService extends ChangeNotifier {
             gatewayIp: _gatewayIp,
             priorityIps: priorityIps,
           );
-          final replyBeaconBytes = _buildBeaconBytes(isReply: true);
+          final wakeBeaconBytes = _buildBeaconBytes(isReply: false);
           final probeRes = await NativeAudioService.probeSubnetHosts(
             ips: candidateIps,
             port: settings.httpPort,
+            beaconPort: settings.beaconPort,
             timeoutMs: 260,
-            wakeBytes: replyBeaconBytes,
+            wakeBytes: wakeBeaconBytes,
             iface: _wifiIface,
           );
           if (probeRes != null) {
@@ -2111,15 +2120,15 @@ class NetworkService extends ChangeNotifier {
           }
         } else {
           // Desktop / non-Android fallback
-          final replyBeaconBytes = _buildBeaconBytes(isReply: true);
+          final wakeBeaconBytes = _buildBeaconBytes(isReply: false);
           for (var i = 1; i <= 254; i++) {
             final targetIp = '$prefix.$i';
             if (isSelfIp(targetIp)) continue;
             try {
               _sendBeaconTo(
                 InternetAddress(targetIp),
-                isReply: true,
-                preencodedBytes: replyBeaconBytes,
+                isReply: false,
+                preencodedBytes: wakeBeaconBytes,
               );
             } catch (_) {}
             if (i % 48 == 0) {
@@ -2127,7 +2136,7 @@ class NetworkService extends ChangeNotifier {
             }
           }
           await Future.delayed(const Duration(milliseconds: 220));
-          await _harvestNeighborCache();
+          await _harvestNeighborCache(forceWinArp: true);
           _debouncedNotify();
 
           final shouldTcpProbe = !_isCallActive &&
@@ -2138,7 +2147,7 @@ class NetworkService extends ChangeNotifier {
             _lastTcpProbeAt = DateTime.now();
             await _probeSubnetHosts(prefix);
           }
-          await _harvestNeighborCache();
+          await _harvestNeighborCache(forceWinArp: true);
         }
       }
 
@@ -2182,7 +2191,7 @@ class NetworkService extends ChangeNotifier {
             name: name,
             ip: ip,
             port: settings.httpPort,
-            platform: 'unknown',
+            platform: (data['platform'] as String?) ?? 'unknown',
           );
           return true;
         }
@@ -2223,7 +2232,7 @@ class NetworkService extends ChangeNotifier {
     final ports = isGateway
         ? [80]
         : (Platform.isWindows
-            ? [settings.httpPort, 80, 445]
+            ? [settings.httpPort, 80, 445, 8008, 8009, 62078]
             : [settings.httpPort, 80, 445, 5353]);
 
     if (Platform.isWindows && ports.length > 1) {
@@ -2233,7 +2242,7 @@ class NetworkService extends ChangeNotifier {
             final socket = await Socket.connect(
               ip,
               port,
-              timeout: const Duration(milliseconds: 90),
+              timeout: const Duration(milliseconds: 200),
             );
             socket.destroy();
             return (port: port, open: true, refused: false);
@@ -2306,7 +2315,7 @@ class NetworkService extends ChangeNotifier {
                   name: name,
                   ip: ip,
                   port: settings.httpPort,
-                  platform: 'unknown',
+                  platform: (data['platform'] as String?) ?? 'unknown',
                 );
                 return;
               }
@@ -2345,7 +2354,7 @@ class NetworkService extends ChangeNotifier {
     }
   }
 
-  Future<void> _harvestNeighborCache({bool activeVerifyStale = false}) async {
+  Future<void> _harvestNeighborCache({bool activeVerifyStale = false, bool forceWinArp = false}) async {
     if (skipNetworkIoForTest || _isHarvestingNeighbors) return;
     _isHarvestingNeighbors = true;
     try {
@@ -2371,8 +2380,9 @@ class NetworkService extends ChangeNotifier {
             final probeRes = await NativeAudioService.probeSubnetHosts(
               ips: verifyCandidates,
               port: settings.httpPort,
+              beaconPort: settings.beaconPort,
               timeoutMs: 240,
-              wakeBytes: _buildBeaconBytes(isReply: true),
+              wakeBytes: _buildBeaconBytes(isReply: false),
               iface: _wifiIface,
             );
             if (probeRes != null) {
@@ -2410,7 +2420,8 @@ class NetworkService extends ChangeNotifier {
       } else if (Platform.isWindows) {
         if (_isCallActive) return;
         final now = DateTime.now();
-        if (_lastWinArpAt != null &&
+        if (!forceWinArp &&
+            _lastWinArpAt != null &&
             now.difference(_lastWinArpAt!) < const Duration(seconds: 15)) {
           return;
         }
@@ -2811,16 +2822,23 @@ class NetworkService extends ChangeNotifier {
       }
     }
     if (matchedPeer != null) {
+      bool changed = false;
       if (matchedPeer.ip != ip && !isSelfIp(ip)) {
         matchedPeer.ip = ip;
         _persistKnownPeers();
+        changed = true;
       }
       if (normMac != null && normMac.isNotEmpty && matchedPeer.mac != normMac) {
         matchedPeer.mac = normMac;
         _persistKnownPeers();
+        changed = true;
       }
+      final removedBefore = _nonAppDevices.length;
       _nonAppDevices.remove('wifi_$ip');
       _nonAppDevices.removeWhere((_, v) => v.ip == ip);
+      if (changed || _nonAppDevices.length != removedBefore) {
+        _debouncedNotify();
+      }
       return;
     }
 
@@ -3960,6 +3978,7 @@ class NetworkService extends ChangeNotifier {
     _beaconTimer?.cancel();
     _cleanupTimer?.cancel();
     _radarRealtimeTimer?.cancel();
+    _burstTimer?.cancel();
     _debounceNotifyTimer?.cancel();
     _listenSub?.cancel();
     _broadcastSub?.cancel();

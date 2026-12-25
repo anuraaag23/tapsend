@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cctype>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -1194,36 +1195,40 @@ void RunNetworkLoop(DaemonState& st) {
       RefreshNetworkAddresses(local_ips, bcast_targets);
     }
 
-    if ((tcp_listen == INVALID_SOCKET && udp_listen == INVALID_SOCKET) &&
+    if ((tcp_listen == INVALID_SOCKET || udp_listen == INVALID_SOCKET) &&
         (now - last_rebind_ms >= 5000)) {
       last_rebind_ms = now;
-      tcp_listen = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-      if (tcp_listen != INVALID_SOCKET) {
-        BOOL excl = TRUE;
-        ::setsockopt(tcp_listen, SOL_SOCKET, SO_EXCLUSIVEADDRUSE,
-                     reinterpret_cast<const char*>(&excl), sizeof(excl));
-        sockaddr_in sin{};
-        sin.sin_family = AF_INET;
-        sin.sin_addr.s_addr = INADDR_ANY;
-        sin.sin_port = htons(static_cast<u_short>(cfg.http_port));
-        if (::bind(tcp_listen, reinterpret_cast<sockaddr*>(&sin), sizeof(sin)) != 0 ||
-            ::listen(tcp_listen, 16) != 0) {
-          ::closesocket(tcp_listen);
-          tcp_listen = INVALID_SOCKET;
+      if (tcp_listen == INVALID_SOCKET) {
+        tcp_listen = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+        if (tcp_listen != INVALID_SOCKET) {
+          BOOL excl = TRUE;
+          ::setsockopt(tcp_listen, SOL_SOCKET, SO_EXCLUSIVEADDRUSE,
+                       reinterpret_cast<const char*>(&excl), sizeof(excl));
+          sockaddr_in sin{};
+          sin.sin_family = AF_INET;
+          sin.sin_addr.s_addr = INADDR_ANY;
+          sin.sin_port = htons(static_cast<u_short>(cfg.http_port));
+          if (::bind(tcp_listen, reinterpret_cast<sockaddr*>(&sin), sizeof(sin)) != 0 ||
+              ::listen(tcp_listen, 16) != 0) {
+            ::closesocket(tcp_listen);
+            tcp_listen = INVALID_SOCKET;
+          }
         }
       }
-      udp_listen = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-      if (udp_listen != INVALID_SOCKET) {
-        BOOL reuse = TRUE;
-        ::setsockopt(udp_listen, SOL_SOCKET, SO_REUSEADDR,
-                     reinterpret_cast<const char*>(&reuse), sizeof(reuse));
-        sockaddr_in sin{};
-        sin.sin_family = AF_INET;
-        sin.sin_addr.s_addr = INADDR_ANY;
-        sin.sin_port = htons(static_cast<u_short>(cfg.beacon_port));
-        if (::bind(udp_listen, reinterpret_cast<sockaddr*>(&sin), sizeof(sin)) != 0) {
-          ::closesocket(udp_listen);
-          udp_listen = INVALID_SOCKET;
+      if (udp_listen == INVALID_SOCKET) {
+        udp_listen = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+        if (udp_listen != INVALID_SOCKET) {
+          BOOL reuse = TRUE;
+          ::setsockopt(udp_listen, SOL_SOCKET, SO_REUSEADDR,
+                       reinterpret_cast<const char*>(&reuse), sizeof(reuse));
+          sockaddr_in sin{};
+          sin.sin_family = AF_INET;
+          sin.sin_addr.s_addr = INADDR_ANY;
+          sin.sin_port = htons(static_cast<u_short>(cfg.beacon_port));
+          if (::bind(udp_listen, reinterpret_cast<sockaddr*>(&sin), sizeof(sin)) != 0) {
+            ::closesocket(udp_listen);
+            udp_listen = INVALID_SOCKET;
+          }
         }
       }
       attach_events();
@@ -1321,6 +1326,21 @@ void RunNetworkLoop(DaemonState& st) {
         continue;
       }
 
+      // Reject cross-origin browser requests to prevent LAN CSRF against tray control endpoints.
+      {
+        const std::string lower_hdr = ToLowerAscii(req.raw_headers);
+        const size_t op = lower_hdr.find("\r\norigin:");
+        if (op != std::string::npos) {
+          size_t v = op + 9;
+          while (v < lower_hdr.size() && (lower_hdr[v] == ' ' || lower_hdr[v] == '\t')) ++v;
+          if (v < lower_hdr.size() && lower_hdr[v] != '\r' && lower_hdr[v] != '\n') {
+            SendHttpJson(client, 403, "Forbidden", "{\"error\":\"Cross-origin blocked\"}");
+            ::closesocket(client);
+            continue;
+          }
+        }
+      }
+
       if (req.path == "/api/info" && req.method == "GET") {
         const std::string body =
             "{\"id\":\"" + JsonEscape(cfg.device_id) + "\",\"name\":\"" +
@@ -1381,7 +1401,10 @@ void RunNetworkLoop(DaemonState& st) {
         const std::string id = LookupMap(m, "id");
         const std::string sname = LookupMap(m, "senderName", "Peer");
         const std::string content = LookupMap(m, "content");
-        const ULONGLONG ts = ::GetTickCount64();
+        const uint64_t ts = static_cast<uint64_t>(
+            std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::system_clock::now().time_since_epoch())
+                .count());
         const std::string rec =
             "{\"kind\":\"message\",\"id\":\"" + JsonEscape(id) +
             "\",\"senderId\":\"" + JsonEscape(sid) + "\",\"senderName\":\"" +

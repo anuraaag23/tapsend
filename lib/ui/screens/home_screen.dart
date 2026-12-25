@@ -81,6 +81,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  static final DateFormat _timeFmt = DateFormat('hh:mm a');
   int _mobileTabIndex = 0;
   final ValueNotifier<double> _dockMinimizedNotifier = ValueNotifier<double>(0.0);
   final ValueNotifier<bool> _tabTransitioningNotifier = ValueNotifier<bool>(false);
@@ -154,6 +155,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     widget.callService.addListener(_onCallStateChanged);
     widget.storageService.addListener(_onStorageChanged);
     _storageMsgsSub = widget.storageService.messagesChangedStream.listen(_reloadPeerConversation);
+    widget.networkService.setRadarRealtimeActive(true, owner: 'home_fg');
 
     // Preload conversations for existing peers and saved chats safely
     for (final peer in widget.networkService.peers) {
@@ -609,6 +611,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     setState(() {});
   }
 
+  String? _lastHeaderIp;
+  bool? _lastHeaderWifi;
+  int _lastKnownPeerCount = -1;
+
   void _onNetworkServiceChanged() {
     if (!mounted) return;
     for (final peer in widget.networkService.peers) {
@@ -616,10 +622,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _loadPeerConversation(peer.id);
       }
     }
+    final ip = widget.networkService.myLocalIp;
+    final wifi = widget.networkService.isWifiConnected;
+    final cnt = widget.networkService.peers.length;
+    if (ip != _lastHeaderIp || wifi != _lastHeaderWifi || cnt != _lastKnownPeerCount) {
+      _lastHeaderIp = ip;
+      _lastHeaderWifi = wifi;
+      _lastKnownPeerCount = cnt;
+      setState(() {});
+    }
   }
 
   @override
   void dispose() {
+    widget.networkService.setRadarRealtimeActive(false, owner: 'home_fg');
     _msgSub?.cancel();
     _fileSub?.cancel();
     _receiptSub?.cancel();
@@ -1127,11 +1143,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       if (_mobileTabIndex == 0 &&
                           notif is ScrollUpdateNotification &&
                           notif.metrics.axis == Axis.vertical) {
-                        final delta = notif.scrollDelta ?? 0.0;
-                        if (delta > 6 && _dockMinimizedNotifier.value < 1.0) {
-                          _dockMinimizedNotifier.value = 0.85;
-                        } else if (delta < -6 && _dockMinimizedNotifier.value > 0.0) {
-                          _dockMinimizedNotifier.value = 0.0;
+                        if (notif.metrics.pixels <= 12.0) {
+                          if (_dockMinimizedNotifier.value != 0.0) {
+                            _dockMinimizedNotifier.value = 0.0;
+                          }
+                        } else {
+                          final delta = notif.scrollDelta ?? 0.0;
+                          if (delta.abs() > 0.5) {
+                            final next = (_dockMinimizedNotifier.value + delta / 100.0)
+                                .clamp(0.0, 0.85)
+                                .toDouble();
+                            if ((next - _dockMinimizedNotifier.value).abs() >= 0.01) {
+                              _dockMinimizedNotifier.value = next;
+                            }
+                          }
                         }
                       }
                       return false;
@@ -1593,14 +1618,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                         ...radarStandbyPeers,
                                       ];
                                       final connectedClients = widget.networkService.nonAppDevices
-                                          .where((d) =>
-                                              !widget.networkService.isSelfDevice(d) &&
-                                              !NetworkService.isRouterOrGatewayDevice(
-                                                d,
-                                                myLocalIp: myWideIp,
-                                                gatewayIp: gwWideIp,
-                                              ) &&
-                                              !radarPeers.any((p) => p.ip == d.ip))
+                                          .where((d) {
+                                            if (widget.networkService.isSelfDevice(d) ||
+                                                NetworkService.isRouterOrGatewayDevice(
+                                                  d,
+                                                  myLocalIp: myWideIp,
+                                                  gatewayIp: gwWideIp,
+                                                )) {
+                                              return false;
+                                            }
+                                            final dMac = (d.mac ?? '').trim().toLowerCase();
+                                            return !radarPeers.any((p) {
+                                              if (p.ip.isNotEmpty && p.ip == d.ip) return true;
+                                              final pMac = (p.mac ?? '').trim().toLowerCase();
+                                              return dMac.isNotEmpty && pMac == dMac;
+                                            });
+                                          })
                                           .toList();
                                       final radarDevices = <PeerDevice>[
                                         ...radarPeers,
@@ -2060,12 +2093,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
   }
 
+  static final RegExp _nonAlnumRx = RegExp(r'[^a-z0-9]');
+
   String _normalizeDeviceName(String name) {
     return name
         .toLowerCase()
         .replaceAll("'s", "")
         .replaceAll("’s", "")
-        .replaceAll(RegExp(r'[^a-z0-9]'), '')
+        .replaceAll(_nonAlnumRx, '')
         .trim();
   }
 
@@ -2093,7 +2128,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       if (normName == 'device' || normName == 'peerdevice' || normName == 'nearbydevice') continue;
       if (seenIds.contains(peer.id)) continue;
       if (peer.ip.isNotEmpty && seenIps.contains(peer.ip)) continue;
-      if (normName.isNotEmpty && seenNormNames.contains(normName)) continue;
       seenIds.add(peer.id);
       if (peer.ip.isNotEmpty) seenIps.add(peer.ip);
       if (normName.isNotEmpty) seenNormNames.add(normName);
@@ -2143,14 +2177,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       }
 
       final normPeerName = _normalizeDeviceName(peerName);
-      if (normPeerName.isNotEmpty && normPeerName == myNormName) {
-        continue;
-      }
-
-      // Skip duplicate display row if already shown under an active peer (do not mutate/delete during build).
-      final hasSameName = normPeerName.isNotEmpty && seenNormNames.contains(normPeerName);
-      final hasSameIp = (known?.ip != null && known!.ip.isNotEmpty && seenIps.contains(known.ip));
-      if (hasSameName || hasSameIp) {
+      if (known?.ip != null && known!.ip.isNotEmpty && seenIps.contains(known.ip)) {
         continue;
       }
 
@@ -2203,17 +2230,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           myLocalIp: widget.networkService.myLocalIp,
           gatewayIp: widget.networkService.gatewayIp,
         ) &&
-        _normalizeDeviceName(dev.name) != myNormName &&
-        !peers.any((p) => p.ip == dev.ip || (p.name.isNotEmpty && _normalizeDeviceName(p.name) == _normalizeDeviceName(dev.name))) &&
-        !displayPeers.any((p) => p.ip == dev.ip || (p.name.isNotEmpty && _normalizeDeviceName(p.name) == _normalizeDeviceName(dev.name)))
-    ).map((dev) {
-        if (dev.ip.endsWith('.1')) {
-          dev.name = widget.networkService.resolveGatewayName(dev.mac != null ? NetworkService.lookupMacVendor(dev.mac) : null);
-        } else if (dev.name.contains('Client') || dev.name == 'Nearby Device') {
-          dev.name = NetworkService.defaultLabelForPlatform(dev.platform);
-        }
-        return dev;
-    }).toList();
+        !peers.any((p) =>
+            p.ip == dev.ip ||
+            (dev.mac != null &&
+                dev.mac!.isNotEmpty &&
+                p.mac != null &&
+                p.mac!.toLowerCase() == dev.mac!.toLowerCase())) &&
+        !displayPeers.any((p) =>
+            p.ip == dev.ip ||
+            (dev.mac != null &&
+                dev.mac!.isNotEmpty &&
+                p.mac != null &&
+                p.mac!.toLowerCase() == dev.mac!.toLowerCase()))
+    ).toList();
 
     Widget buildMobileQuickPills() {
       final quickSettings = widget.storageService.settings;
@@ -2394,7 +2423,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ? 'Tap to chat or send'
                           : (wifiReachable ? 'On Wi-Fi · App closed' : 'Offline · Tap to view')),
                   lastMessageTime: lastMsg != null
-                      ? DateFormat('hh:mm a').format(lastMsg.timestamp)
+                      ? _timeFmt.format(lastMsg.timestamp)
                       : null,
                   isFile: lastMsg?.type == MessageType.file,
                   onChat: () => _openChat(peer, isWideScreen),

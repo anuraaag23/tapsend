@@ -898,65 +898,71 @@ struct WinCameraStream::Impl
         BYTE* raw = nullptr;
         DWORD max_len = 0;
         DWORD cur_len = 0;
-        if (FAILED(buf->Lock(&raw, &max_len, &cur_len)) || !raw || cur_len == 0) {
+        if (FAILED(buf->Lock(&raw, &max_len, &cur_len))) {
           continue;
         }
 
         bool produced = false;
-        if (is_mjpg) {
-          if (cur_len >= 4 && cur_len <= kMaxEncodedJpegBytes &&
-              raw[0] == 0xFF && raw[1] == 0xD8) {
-            jpeg_buf.assign(raw, raw + cur_len);
-            produced = true;
-          }
-        } else if (is_nv12) {
-          const UINT32 u_stride = out_stride > 0
-                                      ? static_cast<UINT32>(out_stride)
-                                      : out_w;
-          const size_t min_nv12_bytes =
-              static_cast<size_t>(u_stride) *
-              (static_cast<size_t>(out_h) + static_cast<size_t>(out_h / 2u));
-          if (out_w >= 4 && out_h >= 4 && (out_w & 1u) == 0 &&
-              (out_h & 1u) == 0 && u_stride >= out_w &&
-              static_cast<size_t>(cur_len) >= min_nv12_bytes) {
-            if (buf_w != out_w || buf_h != out_h) {
-              const size_t y_bytes = static_cast<size_t>(out_w) * out_h;
-              const size_t uv_bytes = static_cast<size_t>(out_w) * (out_h / 2u);
-              prev_y.resize(y_bytes);
-              prev_uv.resize(uv_bytes);
-              clean_y.resize(y_bytes);
-              clean_uv.resize(uv_bytes);
-              buf_w = out_w;
-              buf_h = out_h;
-              has_prev_nv12 = false;
+        if (raw && cur_len > 0) {
+          if (is_mjpg) {
+            if (cur_len >= 4 && cur_len <= kMaxEncodedJpegBytes &&
+                raw[0] == 0xFF && raw[1] == 0xD8) {
+              jpeg_buf.assign(raw, raw + cur_len);
+              produced = true;
             }
-            const uint8_t* y_src = raw;
-            const uint8_t* uv_src = raw + static_cast<size_t>(u_stride) * out_h;
-            DenoiseNv12Frame(y_src, uv_src, out_w, out_h, u_stride,
-                             prev_y.data(), prev_uv.data(), has_prev_nv12,
-                             clean_y.data(), clean_uv.data());
-            has_prev_nv12 = true;
-            produced = EncodeNv12PlanarToJpeg(wic.Get(), clean_y.data(),
-                                              clean_uv.data(), out_w, out_h,
-                                              quality, jpeg_buf);
-            if (produced && jpeg_buf.size() > kMaxEncodedJpegBytes) {
+          } else if (is_nv12) {
+            const UINT32 u_stride = out_stride > 0
+                                        ? static_cast<UINT32>(out_stride)
+                                        : out_w;
+            const size_t min_nv12_bytes =
+                static_cast<size_t>(u_stride) *
+                (static_cast<size_t>(out_h) + static_cast<size_t>(out_h / 2u));
+            if (out_w >= 4 && out_h >= 4 && (out_w & 1u) == 0 &&
+                (out_h & 1u) == 0 && u_stride >= out_w &&
+                static_cast<size_t>(cur_len) >= min_nv12_bytes) {
+              if (buf_w != out_w || buf_h != out_h) {
+                const size_t y_bytes = static_cast<size_t>(out_w) * out_h;
+                const size_t uv_bytes = static_cast<size_t>(out_w) * (out_h / 2u);
+                prev_y.resize(y_bytes);
+                prev_uv.resize(uv_bytes);
+                clean_y.resize(y_bytes);
+                clean_uv.resize(uv_bytes);
+                buf_w = out_w;
+                buf_h = out_h;
+                has_prev_nv12 = false;
+              }
+              const uint8_t* y_src = raw;
+              const uint8_t* uv_src = raw + static_cast<size_t>(u_stride) * out_h;
+              DenoiseNv12Frame(y_src, uv_src, out_w, out_h, u_stride,
+                               prev_y.data(), prev_uv.data(), has_prev_nv12,
+                               clean_y.data(), clean_uv.data());
+              has_prev_nv12 = true;
               produced = EncodeNv12PlanarToJpeg(wic.Get(), clean_y.data(),
                                                 clean_uv.data(), out_w, out_h,
-                                                0.78f, jpeg_buf);
+                                                quality, jpeg_buf);
+              if (produced && jpeg_buf.size() > kMaxEncodedJpegBytes) {
+                produced = EncodeNv12PlanarToJpeg(wic.Get(), clean_y.data(),
+                                                  clean_uv.data(), out_w, out_h,
+                                                  0.78f, jpeg_buf);
+              }
+              if (produced && jpeg_buf.size() > kMaxEncodedJpegBytes) {
+                produced = false;
+              }
             }
-            if (produced && jpeg_buf.size() > kMaxEncodedJpegBytes) {
-              produced = false;
+          } else {
+            const size_t abs_stride = static_cast<size_t>(
+                out_stride < 0 ? -out_stride : (out_stride > 0 ? out_stride : static_cast<LONG>(out_w * 4)));
+            if (static_cast<size_t>(cur_len) >= abs_stride * static_cast<size_t>(out_h)) {
+              produced = EncodeRgb32ToJpeg(wic.Get(), raw, out_w, out_h, out_stride,
+                                           quality, jpeg_buf);
+              if (produced && jpeg_buf.size() > kMaxEncodedJpegBytes) {
+                produced = EncodeRgb32ToJpeg(wic.Get(), raw, out_w, out_h,
+                                             out_stride, 0.78f, jpeg_buf);
+              }
+              if (produced && jpeg_buf.size() > kMaxEncodedJpegBytes) {
+                produced = false;
+              }
             }
-          }
-        } else {
-          produced = EncodeRgb32ToJpeg(wic.Get(), raw, out_w, out_h, out_stride,
-                                       quality, jpeg_buf);
-          if (produced && jpeg_buf.size() > kMaxEncodedJpegBytes) {
-            produced = EncodeRgb32ToJpeg(wic.Get(), raw, out_w, out_h,
-                                         out_stride, 0.78f, jpeg_buf);
-          }
-          if (produced && jpeg_buf.size() > kMaxEncodedJpegBytes) {
-            produced = false;
           }
         }
         buf->Unlock();

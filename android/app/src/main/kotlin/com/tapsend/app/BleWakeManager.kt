@@ -162,6 +162,10 @@ object BleWakeManager {
     @Volatile
     private var lastRegisteredScanId: String = ""
 
+    fun clearRegisteredScanCache() {
+        lastRegisteredScanId = ""
+    }
+
     @SuppressLint("MissingPermission")
     fun ensureBackgroundScanRegistered(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false

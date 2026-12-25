@@ -1069,7 +1069,8 @@ void main() {
         ),
       ]);
 
-      final network = NetworkService(settings: storage.settings, storageService: storage);
+      final network = NetworkService(settings: storage.settings, storageService: storage)
+        ..skipNetworkIoForTest = true;
       network.upsertBlePeer(peer);
       final ble = HybridBleService(settings: storage.settings);
       final transfer = TransferService(settings: storage.settings, bleService: ble);
@@ -1195,10 +1196,12 @@ void main() {
       expect(find.text('Xiaomi Pad 6'), findsWidgets);
       expect(find.text('New conversation started!'), findsOneWidget);
 
-      // Drain toast timer cleanly
+      // Drain toast timer cleanly and unmount HomeScreen before binding checks timers.
       for (int i = 0; i < 45; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       expect(tester.takeException(), isNull);
     });
 
@@ -2248,7 +2251,8 @@ void main() {
         bleLastSeen: DateTime.now(),
       );
 
-      final network = NetworkService(settings: storage.settings, storageService: storage);
+      final network = NetworkService(settings: storage.settings, storageService: storage)
+        ..skipNetworkIoForTest = true;
       network.upsertBlePeer(peer);
       final ble = HybridBleService(settings: storage.settings);
       final transfer = TransferService(settings: storage.settings, bleService: ble);
@@ -3066,7 +3070,8 @@ void main() {
       });
       final storage = StorageService();
       await storage.init();
-      final network = NetworkService(settings: storage.settings, storageService: storage);
+      final network = NetworkService(settings: storage.settings, storageService: storage)
+        ..skipNetworkIoForTest = true;
       addTearDown(network.dispose);
 
       await tester.pumpWidget(
@@ -3412,7 +3417,8 @@ void main() {
       });
       final storage = StorageService();
       await storage.init();
-      final network = NetworkService(settings: storage.settings, storageService: storage);
+      final network = NetworkService(settings: storage.settings, storageService: storage)
+        ..skipNetworkIoForTest = true;
       final transfer = TransferService(settings: storage.settings);
       final calls = CallService(settings: storage.settings, transferService: transfer);
       addTearDown(() {
@@ -6555,6 +6561,107 @@ void main() {
       expect(dev.name, 'Living Room TV');
       expect(dev.platform, 'tv');
       expect(dev.platformIcon, CupertinoIcons.tv);
+    });
+
+    test('setRadarRealtimeActive ref-counts owners without premature stop', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'tapsend_settings': jsonEncode(
+          AppSettings(
+            deviceId: 'self_refcount_test',
+            deviceName: 'Test PC',
+            runInBackground: false,
+          ).toJson(),
+        ),
+      });
+      final storage = StorageService();
+      await storage.init();
+      final network = NetworkService(
+        settings: storage.settings,
+        storageService: storage,
+      )..skipNetworkIoForTest = true;
+      addTearDown(network.dispose);
+
+      expect(network.isRadarRealtimeActive, isFalse);
+      network.setRadarRealtimeActive(true, owner: 'home_fg');
+      expect(network.isRadarRealtimeActive, isTrue);
+      network.setRadarRealtimeActive(true, owner: 'radar_tab');
+      expect(network.isRadarRealtimeActive, isTrue);
+      network.setRadarRealtimeActive(false, owner: 'radar_tab');
+      expect(network.isRadarRealtimeActive, isTrue);
+      network.setRadarRealtimeActive(false, owner: 'home_fg');
+      expect(network.isRadarRealtimeActive, isFalse);
+    });
+
+    test('NetworkService notifies within throttle window under discovery bursts', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'tapsend_settings': jsonEncode(
+          AppSettings(
+            deviceId: 'self_throttle_test',
+            deviceName: 'Test Tablet',
+            runInBackground: false,
+          ).toJson(),
+        ),
+      });
+      final storage = StorageService();
+      await storage.init();
+      final network = NetworkService(
+        settings: storage.settings,
+        storageService: storage,
+      )..skipNetworkIoForTest = true;
+      network.setLocalIpsForTest(['192.168.1.2']);
+      addTearDown(network.dispose);
+
+      var notifyCount = 0;
+      network.addListener(() => notifyCount++);
+
+      // Emit a continuous burst spaced 40ms apart (shorter than 120ms debounce/throttle).
+      // A resetting debounce would stay silent until the burst stops; trailing throttle emits mid-burst.
+      for (var i = 10; i < 18; i++) {
+        network.registerWifiDeviceForTest('192.168.1.$i', customName: 'Host $i');
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+      expect(notifyCount, greaterThanOrEqualTo(1));
+      await Future<void>.delayed(const Duration(milliseconds: 160));
+      expect(network.nonAppDevices.length, greaterThanOrEqualTo(8));
+    });
+
+    test('clearChat serializes cleanly behind pending updateMessages writes', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'tapsend_settings': jsonEncode(
+          AppSettings(
+            deviceId: 'self_storage_clear_test',
+            deviceName: 'Test Phone',
+            runInBackground: false,
+          ).toJson(),
+        ),
+      });
+      final storage = StorageService();
+      await storage.init();
+      const peerId = 'peer_clear_race';
+      final gate = Completer<void>();
+
+      final writeFuture = storage.updateMessages(peerId, (msgs) async {
+        await gate.future;
+        msgs.add(
+          ChatMessage(
+            id: 'm1',
+            senderId: 'self_storage_clear_test',
+            senderName: 'Test Phone',
+            receiverId: peerId,
+            type: MessageType.text,
+            content: 'hello',
+            timestamp: DateTime.now(),
+            isMe: true,
+          ),
+        );
+        return true;
+      });
+      final clearFuture = storage.clearChat(peerId);
+      gate.complete();
+      await Future.wait([writeFuture, clearFuture]);
+
+      final after = await storage.loadMessages(peerId);
+      expect(after, isEmpty);
     });
   });
 }

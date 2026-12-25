@@ -273,12 +273,14 @@ class LocalServer {
   static bool isDiskFullError(Object err) {
     if (err is FileSystemException) {
       final code = err.osError?.errorCode;
-      if (code == 28 || code == 112 || code == 39) return true;
+      if (code == 27 || code == 28 || code == 39 || code == 69 || code == 112 || code == 122) return true;
       final msg = '${err.message} ${err.osError?.message ?? ''}'.toLowerCase();
       if (msg.contains('no space') ||
           msg.contains('disk full') ||
           msg.contains('not enough space') ||
-          msg.contains('enospc')) {
+          msg.contains('disk quota') ||
+          msg.contains('enospc') ||
+          msg.contains('edquot')) {
         return true;
       }
     }
@@ -286,7 +288,9 @@ class LocalServer {
     return text.contains('no space left') ||
         text.contains('disk full') ||
         text.contains('not enough space') ||
-        text.contains('enospc');
+        text.contains('disk quota') ||
+        text.contains('enospc') ||
+        text.contains('edquot');
   }
 
   Future<String?> _checkStorageForBytes({
@@ -1974,11 +1978,7 @@ class LocalServer {
         final wasActive = _activeDownloadSinks.containsKey(messageId);
         transferClosed = true;
         idleTimer.cancel();
-        _activeDownloadSinks.remove(messageId);
-        _activeDownloadFiles.remove(messageId);
-        _activeDownloadRequests.remove(messageId);
-        _activeCacheKeys.remove(cacheKey);
-        _messageCacheKey.remove(messageId);
+        Object? flushError;
         try {
           await sink.flush();
           await sink.close();
@@ -1987,6 +1987,13 @@ class LocalServer {
             await abortForDiskFull(err);
             return;
           }
+          flushError = err;
+        } finally {
+          _activeDownloadSinks.remove(messageId);
+          _activeDownloadFiles.remove(messageId);
+          _activeDownloadRequests.remove(messageId);
+          _activeCacheKeys.remove(cacheKey);
+          _messageCacheKey.remove(messageId);
         }
         if (pendingMetaWrite != null) {
           try {
@@ -1994,7 +2001,9 @@ class LocalServer {
           } catch (_) {}
         }
         if (!completer.isCompleted) {
-          if (!wasActive) {
+          if (flushError != null) {
+            completer.completeError(flushError);
+          } else if (!wasActive) {
             completer.completeError(const HttpException('Transfer cancelled'));
           } else {
             completer.complete();
@@ -2040,23 +2049,24 @@ class LocalServer {
       }
       final finalSaveFile = await _reserveNonCollidingFile(destDir.path, fileName);
       try {
-        if (await partFile.exists()) {
-          try {
-            await partFile.rename(finalSaveFile.path);
-          } catch (_) {
-            // Check space before cross-volume fallback copy (briefly holds 2x size).
-            final partLen = await partFile.length();
-            final spaceErr = await _checkStorageForBytes(
-              targetDir: destDir,
-              bytesNeeded: partLen,
-              fileName: fileName,
-            );
-            if (spaceErr != null) {
-              throw FileSystemException(spaceErr, finalSaveFile.path, const OSError('No space left on device', 28));
-            }
-            await partFile.copy(finalSaveFile.path);
-            await partFile.delete();
+        if (!(await partFile.exists())) {
+          throw FileSystemException('Partial transfer file missing', partFile.path);
+        }
+        try {
+          await partFile.rename(finalSaveFile.path);
+        } catch (_) {
+          // Check space before cross-volume fallback copy (briefly holds 2x size).
+          final partLen = await partFile.length();
+          final spaceErr = await _checkStorageForBytes(
+            targetDir: destDir,
+            bytesNeeded: partLen,
+            fileName: fileName,
+          );
+          if (spaceErr != null) {
+            throw FileSystemException(spaceErr, finalSaveFile.path, const OSError('No space left on device', 28));
           }
+          await partFile.copy(finalSaveFile.path);
+          await partFile.delete();
         }
       } catch (e) {
         try {

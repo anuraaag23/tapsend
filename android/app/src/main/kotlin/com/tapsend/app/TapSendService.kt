@@ -139,6 +139,11 @@ class TapSendService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Satisfy Android O+ startForegroundService() contract even when stopping immediately.
         val startedForeground = ensureForeground()
+        if (!startedForeground) {
+            isServiceRunning = false
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (intent?.action == ACTION_STOP || !shouldRunForegroundNow(this)) {
             stopCleanly()
             return START_NOT_STICKY

@@ -254,6 +254,7 @@ object NativeNetworkHelper {
     fun probeSubnetHosts(
         ips: List<String>,
         tapSendPort: Int,
+        beaconPort: Int = 45455,
         timeoutMs: Int,
         wakeBytes: ByteArray?,
         allowedIface: String?,
@@ -287,7 +288,7 @@ object NativeNetworkHelper {
                 for ((idx, ip) in cleanIps.withIndex()) {
                     try {
                         if (wakeBytes != null && wakeBytes.isNotEmpty()) {
-                            udpSocket.send(DatagramPacket(wakeBytes, wakeBytes.size, InetSocketAddress(ip, tapSendPort)))
+                            udpSocket.send(DatagramPacket(wakeBytes, wakeBytes.size, InetSocketAddress(ip, beaconPort)))
                         }
                         udpSocket.send(DatagramPacket(nbstatQuery, nbstatQuery.size, InetSocketAddress(ip, 137)))
                         val mdnsRev = buildMdnsReversePtrQuery(ip)
@@ -397,9 +398,9 @@ object NativeNetworkHelper {
         val nioThread = Thread {
             try {
                 val probePorts = listOf(tapSendPort, 445, 5357, 62078, 8008, 8009, 80).distinct()
-                val batchHosts = 36
+                val batchHosts = 64
                 var start = 0
-                while (start < cleanIps.size) {
+                while (start < cleanIps.size && !Thread.currentThread().isInterrupted) {
                     val end = minOf(start + batchHosts, cleanIps.size)
                     val batch = cleanIps.subList(start, end)
                     probeMultiPortChunkNio(batch, probePorts, tapSendPort, boundedTimeout, openTapSendIps) { ip, port, connected ->
@@ -494,9 +495,11 @@ object NativeNetworkHelper {
         try {
             selector = Selector.open()
             for (ip in ips) {
+                if (Thread.currentThread().isInterrupted) break
                 for (port in ports) {
+                    var ch: SocketChannel? = null
                     try {
-                        val ch = SocketChannel.open()
+                        ch = SocketChannel.open()
                         ch.configureBlocking(false)
                         if (ch.connect(InetSocketAddress(ip, port))) {
                             if (port == tapSendPort) openTapSendOut[ip] = true
@@ -507,10 +510,13 @@ object NativeNetworkHelper {
                             channels.add(ch)
                         }
                     } catch (ce: ConnectException) {
+                        try { ch?.close() } catch (_: Throwable) {}
                         if (ce.message?.contains("refused", ignoreCase = true) == true) {
                             onEvidence(ip, port, false)
                         }
-                    } catch (_: Throwable) {}
+                    } catch (_: Throwable) {
+                        try { ch?.close() } catch (_: Throwable) {}
+                    }
                 }
             }
 

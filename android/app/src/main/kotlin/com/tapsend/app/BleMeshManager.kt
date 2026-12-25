@@ -181,6 +181,7 @@ class BleMeshManager(
                         BluetoothAdapter.STATE_OFF, BluetoothAdapter.STATE_TURNING_OFF -> {
                             cancelScheduledStartRoles()
                             stopRadioRoles()
+                            BleWakeManager.clearRegisteredScanCache()
                             emitState("poweredOff")
                         }
                     }
@@ -318,6 +319,9 @@ class BleMeshManager(
 
     private fun evaluatePowerProfile(forceRestart: Boolean = false) {
         if (powerModeOverride == "call_quiet" || powerModeOverride == "background_standby") {
+            if (powerModeOverride == "background_standby") {
+                currentProfile = PowerProfile.ULTRA_LOW_POWER
+            }
             cancelDutyCycle()
             stopScanningOnly()
             return
@@ -603,7 +607,8 @@ class BleMeshManager(
         serverCharacteristic = null
     }
 
-    private fun activeConnectionCount(): Int = (centralPeers.keys + peripheralPeers.keys).toSet().size
+    private fun activeConnectionCount(): Int =
+        (centralPeers.keys + peripheralPeers.keys + connectingAddresses).size
 
     private val advertiseCallback = object : AdvertiseCallback() {
         override fun onStartSuccess(settingsInEffect: AdvertiseSettings?) {
@@ -679,8 +684,9 @@ class BleMeshManager(
                     }
                     connectTimeouts[addr] = timeoutRunnable
                     mainHandler.postDelayed(timeoutRunnable, CONNECT_TIMEOUT_MS)
-                } catch (_: SecurityException) {
+                } catch (_: Throwable) {
                     connectingAddresses.remove(addr)
+                    scheduleReconnectBackoff(addr)
                 }
             }
         }

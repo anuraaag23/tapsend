@@ -627,6 +627,7 @@ class NativeAudioService {
   static Future<Map<String, dynamic>?> probeSubnetHosts({
     required List<String> ips,
     required int port,
+    int? beaconPort,
     int timeoutMs = 280,
     List<int>? wakeBytes,
     String? iface,
@@ -638,6 +639,7 @@ class NativeAudioService {
         <String, dynamic>{
           'ips': ips,
           'port': port,
+          'beaconPort': ?beaconPort,
           'timeoutMs': timeoutMs,
           if (wakeBytes != null) 'wakeBytes': Uint8List.fromList(wakeBytes),
           if (iface != null && iface.isNotEmpty) 'iface': iface,

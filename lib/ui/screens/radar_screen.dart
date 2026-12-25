@@ -66,12 +66,18 @@ class RadarScreen extends StatefulWidget {
 class _RadarScreenState extends State<RadarScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late AnimationController _spinController;
+  late Listenable _radarListenable;
   Timer? _tabEnterScanTimer;
   bool _isScanning = false;
+
+  Listenable _buildRadarListenable() => widget.bleService == null
+      ? widget.networkService
+      : Listenable.merge([widget.networkService, widget.bleService!]);
 
   @override
   void initState() {
     super.initState();
+    _radarListenable = _buildRadarListenable();
     WidgetsBinding.instance.addObserver(this);
     _spinController = AnimationController(
       vsync: this,
@@ -81,7 +87,10 @@ class _RadarScreenState extends State<RadarScreen>
       if (!mounted) return;
       void startScan({int delayMs = 0}) {
         if (!mounted) return;
-        widget.networkService.setRadarRealtimeActive(widget.isActive);
+        widget.networkService.setRadarRealtimeActive(
+          widget.isActive,
+          owner: widget.embedInScaffold ? 'radar_tab' : 'radar_screen',
+        );
         if (!widget.isActive) return;
         if (delayMs > 0) {
           _tabEnterScanTimer?.cancel();
@@ -114,9 +123,16 @@ class _RadarScreenState extends State<RadarScreen>
   @override
   void didUpdateWidget(RadarScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.networkService != widget.networkService ||
+        oldWidget.bleService != widget.bleService) {
+      _radarListenable = _buildRadarListenable();
+    }
     if (oldWidget.isActive != widget.isActive) {
       _tabEnterScanTimer?.cancel();
-      widget.networkService.setRadarRealtimeActive(widget.isActive);
+      widget.networkService.setRadarRealtimeActive(
+        widget.isActive,
+        owner: widget.embedInScaffold ? 'radar_tab' : 'radar_screen',
+      );
       if (widget.isActive) {
         _tabEnterScanTimer = Timer(const Duration(milliseconds: 240), () {
           if (!mounted || !widget.isActive) return;
@@ -129,13 +145,14 @@ class _RadarScreenState extends State<RadarScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!mounted) return;
+    final owner = widget.embedInScaffold ? 'radar_tab' : 'radar_screen';
     if (state == AppLifecycleState.resumed && widget.isActive) {
-      widget.networkService.setRadarRealtimeActive(true);
+      widget.networkService.setRadarRealtimeActive(true, owner: owner);
       _triggerScan(force: false, playHaptic: false);
     } else if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached) {
-      widget.networkService.setRadarRealtimeActive(false);
+      widget.networkService.setRadarRealtimeActive(false, owner: owner);
     }
   }
 
@@ -143,7 +160,10 @@ class _RadarScreenState extends State<RadarScreen>
   void dispose() {
     _tabEnterScanTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
-    widget.networkService.setRadarRealtimeActive(false);
+    widget.networkService.setRadarRealtimeActive(
+      false,
+      owner: widget.embedInScaffold ? 'radar_tab' : 'radar_screen',
+    );
     _spinController.dispose();
     super.dispose();
   }
@@ -504,7 +524,7 @@ class _RadarScreenState extends State<RadarScreen>
     final glass = widget.storageService.settings.glassStrength;
 
     final body = AnimatedBuilder(
-      animation: widget.networkService,
+      animation: _radarListenable,
       builder: (context, _) {
         final isWifiConnected = widget.networkService.isWifiConnected;
         final hybridEnabled = widget.storageService.settings.isBluetoothHybridEnabled;

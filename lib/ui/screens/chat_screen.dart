@@ -880,6 +880,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     NotificationService().resetTransferNotificationState(messageId);
 
     try {
+      final progressThrottleWatch = Stopwatch()..start();
+      double lastUiProgress = -1;
       final sentMessage = await widget.transferService.sendFile(
         peer: targetPeer,
         file: file,
@@ -900,11 +902,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             timeRemaining: timeRemaining,
           );
           if (mounted && widget.peer.id == targetPeer.id) {
-            setState(() {
-              tempMsg.transferProgress = progress;
-              tempMsg.transferSpeed = speedStr;
-              tempMsg.timeRemaining = timeRemaining;
-            });
+            final moved = (progress - lastUiProgress).abs() >= 0.01 ||
+                progress >= 1.0 ||
+                progress <= 0.0;
+            if (moved || progressThrottleWatch.elapsedMilliseconds >= 100) {
+              lastUiProgress = progress;
+              progressThrottleWatch.reset();
+              setState(() {
+                tempMsg.transferProgress = progress;
+                tempMsg.transferSpeed = speedStr;
+                tempMsg.timeRemaining = timeRemaining;
+              });
+            }
           }
         },
       );
@@ -1224,6 +1233,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     NotificationService().resetTransferNotificationState(message.id);
 
     try {
+      final retryThrottleWatch = Stopwatch()..start();
+      double lastRetryUiProgress = -1;
       final sentMessage = await widget.transferService.sendFile(
         peer: targetPeer,
         file: file,
@@ -1234,7 +1245,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         onProgress: (progress, speedStr, timeRemaining) {
           ActiveTransferTracker.updateProgress(
             messageId: message.id,
-            peerId: widget.peer.id,
+            peerId: targetPeer.id,
             fileName: fileName,
             fileSize: fileSize,
             filePath: file.path,
@@ -1243,12 +1254,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             speed: speedStr,
             timeRemaining: timeRemaining,
           );
-          if (mounted) {
-            setState(() {
-              message.transferProgress = progress;
-              message.transferSpeed = speedStr;
-              message.timeRemaining = timeRemaining;
-            });
+          if (mounted && widget.peer.id == targetPeer.id) {
+            final moved = (progress - lastRetryUiProgress).abs() >= 0.01 ||
+                progress >= 1.0 ||
+                progress <= 0.0;
+            if (moved || retryThrottleWatch.elapsedMilliseconds >= 100) {
+              lastRetryUiProgress = progress;
+              retryThrottleWatch.reset();
+              setState(() {
+                message.transferProgress = progress;
+                message.transferSpeed = speedStr;
+                message.timeRemaining = timeRemaining;
+              });
+            }
           }
         },
       );
@@ -2675,6 +2693,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           onTap: () async {
             setState(() {
               _messages.clear();
+              _messageKeys.clear();
             });
             await widget.storageService.clearChat(widget.peer.id);
             if (mounted) {

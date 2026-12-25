@@ -180,7 +180,7 @@ class _LiquidGlassDockState extends State<LiquidGlassDock>
   late final GlassCaptureController _dockCaptureController = GlassCaptureController(
     _dockBoundaryKey,
     requirePaintDirty: true,
-    minPixelRatio: 2.0,
+    minPixelRatio: 1.5,
     bypassThrottle: () => _mode != _DockDragMode.none || _ticker.isActive,
     shouldCapture: () =>
         _mode == _DockDragMode.bar ||
@@ -266,14 +266,14 @@ class _LiquidGlassDockState extends State<LiquidGlassDock>
     super.didChangeDependencies();
     if (GlassShader.isReady) {
       _dockCaptureController.start(
-        2.25,
+        1.75,
         () => mounted ? MediaQuery.devicePixelRatioOf(context) : 1.0,
       );
     } else {
       GlassShader.load().then((ready) {
         if (ready && mounted) {
           _dockCaptureController.start(
-            2.25,
+            1.75,
             () => mounted ? MediaQuery.devicePixelRatioOf(context) : 1.0,
           );
         }

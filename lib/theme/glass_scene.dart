@@ -986,20 +986,21 @@ class _ControlGlassSceneState extends State<ControlGlassScene> {
 
   void _startCaptureStaggered() {
     if (!mounted || !GlassShader.isReady) return;
+    if (_startStaggerTimer?.isActive == true) return;
     final slot = _activeStaggerCount++;
     if (slot == 0) {
       _captureController.start(
         1.0,
         () => mounted ? MediaQuery.devicePixelRatioOf(context) : 1.0,
       );
-      _startStaggerTimer?.cancel();
       _startStaggerTimer = Timer(const Duration(milliseconds: 36), () {
+        _startStaggerTimer = null;
         if (_activeStaggerCount > 0) _activeStaggerCount--;
       });
       return;
     }
-    _startStaggerTimer?.cancel();
     _startStaggerTimer = Timer(Duration(milliseconds: (slot * 36).clamp(36, 320)), () {
+      _startStaggerTimer = null;
       if (_activeStaggerCount > 0) _activeStaggerCount--;
       if (!mounted || !GlassShader.isReady) return;
       _captureController.start(

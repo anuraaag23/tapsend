@@ -1019,6 +1019,9 @@ void main() async {
       windowVisibleNotifier.value = visible;
       networkService.setLowPowerBackground(!visible);
       bleService.setLowPowerBackground(!visible);
+      if (visible) {
+        unawaited(networkService.scanSubnetForWifiDevices(force: false));
+      }
       if (visible && pendingFileRequests.isNotEmpty) {
         for (final req in pendingFileRequests.values.toList(growable: false)) {
           presentFileRequestUi(req);
@@ -1100,7 +1103,8 @@ void main() async {
     }
     networkService.start();
     final isForeground =
-        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+        WidgetsBinding.instance.lifecycleState == null ||
+            WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     if (Platform.isAndroid && isForeground) {
       try {
         await [
@@ -1206,6 +1210,7 @@ class _TapSendAppState extends State<TapSendApp> with WidgetsBindingObserver {
     widget.storageService.addListener(_onSettingsChanged);
     widget.callService.addListener(_onCallStateChanged);
     widget.securityService.addListener(_onSecurityChanged);
+    NotificationService().allowedSaveDirectory = widget.storageService.settings.saveDirectory;
     NotificationService().onNotificationChatTap = (peerId) {
       if (peerId.isEmpty) return;
       if (widget.securityService.isLocked) {
@@ -1317,6 +1322,7 @@ class _TapSendAppState extends State<TapSendApp> with WidgetsBindingObserver {
   }
 
   void _onSettingsChanged() {
+    NotificationService().allowedSaveDirectory = widget.storageService.settings.saveDirectory;
     if (mounted) setState(() {});
   }
 
