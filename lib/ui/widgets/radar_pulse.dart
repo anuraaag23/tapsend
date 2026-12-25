@@ -49,13 +49,15 @@ class _RadarPulseAnimationState extends State<RadarPulseAnimation>
   bool _reduceMotion = false;
   bool _tickerEnabled = true;
   bool get _isWindows => !kIsWeb && Platform.isWindows;
+  bool get _isDesktop =>
+      !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
   static const Duration _desktopFrameInterval = Duration(milliseconds: 33);
 
   @override
   void initState() {
     super.initState();
     _ticker = createTicker(_onTick);
-    if (_isWindows) {
+    if (_isDesktop) {
       NotificationService().desktopFocusedListenable.addListener(_syncTickerState);
     }
   }
@@ -72,7 +74,7 @@ class _RadarPulseAnimationState extends State<RadarPulseAnimation>
   void _syncTickerState() {
     if (!mounted) return;
     final desktopFocused =
-        !_isWindows || NotificationService().desktopFocusedListenable.value;
+        !_isDesktop || NotificationService().desktopFocusedListenable.value;
     if (_reduceMotion) {
       if (_ticker.isActive) _ticker.stop();
       _stopDesktopTimer();
@@ -132,7 +134,7 @@ class _RadarPulseAnimationState extends State<RadarPulseAnimation>
 
   @override
   void dispose() {
-    if (_isWindows) {
+    if (_isDesktop) {
       NotificationService()
           .desktopFocusedListenable
           .removeListener(_syncTickerState);
