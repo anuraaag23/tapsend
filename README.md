@@ -191,7 +191,7 @@ flutter build ios --release --no-codesign
 
 <br /><br />
 
-**Crafted & Owned by [Anurag](https://github.com/anuraaag23)**  
+**Open Source · Created & Maintained by [Anurag](https://github.com/anuraaag23)**  
 [Portfolio](https://anurag-shows-portfolio.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/anurag-yadav-80219a407/) · [Telegram (@Anurag_y2)](https://t.me/Anurag_y2) · [X (@Anurag_y1)](https://x.com/Anurag_y1)
 
 <sub>&copy; 2026 Anurag · Licensed under the <a href="LICENSE">MIT License</a>.</sub>

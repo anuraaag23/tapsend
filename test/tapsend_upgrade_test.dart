@@ -3141,7 +3141,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Tap Send · v1.0.48'), findsOneWidget);
-      expect(find.text('Crafted & Owned by Anurag'), findsOneWidget);
+      expect(find.text('Open Source · Created by Anurag'), findsOneWidget);
       expect(find.text('© 2026 Anurag · Licensed under the MIT License'), findsOneWidget);
 
       expect(tester.takeException(), isNull);

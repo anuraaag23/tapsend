@@ -1,7 +1,7 @@
 # Terms & Conditions — Tap Send
 
 **Last updated:** December 2026  
-**Owner / Developer:** Anurag ([anuraaag23](https://github.com/anuraaag23))
+**Creator / Maintainer:** Anurag ([anuraaag23](https://github.com/anuraaag23))
 
 By downloading, installing, building, or using **Tap Send**, you agree to these Terms & Conditions and the accompanying [MIT License](../LICENSE).
 

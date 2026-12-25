@@ -1972,7 +1972,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           const SizedBox(height: 12),
           Center(
             child: Text(
-              '© 2026 Anurag · Tap Send Local P2P Engine',
+              '© 2026 Anurag · MIT License · Local P2P Engine',
               style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: accentInk),
             ),
           ),
@@ -2146,7 +2146,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           ),
           const SizedBox(height: 4),
           Text(
-            'Crafted & Owned by Anurag',
+            'Open Source · Created by Anurag',
             style: TextStyle(
               fontSize: 12.8,
               fontWeight: FontWeight.w700,

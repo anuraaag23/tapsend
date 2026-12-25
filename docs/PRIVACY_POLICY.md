@@ -1,7 +1,7 @@
 # Privacy Policy — Tap Send
 
 **Last updated:** December 2026  
-**Owner / Developer:** Anurag ([anuraaag23](https://github.com/anuraaag23))
+**Creator / Maintainer:** Anurag ([anuraaag23](https://github.com/anuraaag23))
 
 Tap Send is built around a simple commitment: **your messages, files, voice calls, and video calls belong strictly on your own devices.**
 
