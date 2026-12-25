@@ -24,6 +24,17 @@ Because Tap Send's release APK is distributed directly from GitHub Releases inst
 ### Is Tap Send free? Are there ads or subscriptions?
 Tap Send is **free to use**, with **no ads, no accounts, and no subscriptions**. If it saves you time, you can optionally support ongoing development via [Buy me a chai](https://www.buymeachai.in/ryper).
 
+### How do I install Tap Send on iPhone / iPad (iOS `.ipa`)?
+GitHub Actions builds an **unsigned** `.ipa` because publishing signed iOS apps requires a paid Apple Developer account.
+1. Download the `.ipa` from GitHub Releases and verify its **SHA-256 checksum**.
+2. Sideload it with **Sideloadly** (Windows/macOS), **AltStore**, or **SideStore** using your Apple ID for personal signing *(free Apple IDs expire every 7 days and need re-signing; paid certs or TrollStore avoid that)*.
+3. On iOS 16+, enable **Settings → Privacy & Security → Developer Mode** if prompted.
+4. Go to **Settings → General → VPN & Device Management**, tap your Apple ID, and tap **Trust**.
+5. Launch Tap Send and allow **Local Network**, **Bluetooth**, and **Notifications**.
+
+### How do I install Tap Send on Linux (x64)?
+Extract `TapSend-v1.0.48-linux-x64.tar.gz` and run `./install.sh` — it installs under `~/.local/share/tapsend` with a desktop menu entry and `~/.local/bin/tapsend`. *(BLE Mesh, native calling, tray daemon, and biometrics are not native on Linux yet.)*
+
 ### Is Tap Send open source?
 Yes! Tap Send is **open-source software** licensed under the **[MIT License](../LICENSE)**. You can browse, audit, fork, build, and contribute directly in this repository. Official compiled releases are published on GitHub Releases with SHA-256 checksums.
 

@@ -1628,6 +1628,14 @@ class _SettingsScreenState extends State<SettingsScreen>
         q: 'How does Bluetooth Mesh messaging work without Wi-Fi?',
         a: 'Turn Bluetooth ON on both devices and set Transport Mode to Hybrid or BLE Mesh. Peers discover each other via BLE GATT and relay text messages & delivery receipts directly.',
       ),
+      (
+        q: 'Is Tap Send open source?',
+        a: 'Yes. Tap Send is free, open-source software licensed under the MIT License. Browse, audit, fork, or build from source at github.com/anuraaag23/tapsend.',
+      ),
+      (
+        q: 'How do I install Tap Send on iPhone / iPad (iOS) or Linux?',
+        a: 'On iOS, download the unsigned .ipa from GitHub Releases and sideload it with Sideloadly, AltStore, or SideStore (enable Developer Mode on iOS 16+, Trust your Apple ID profile in VPN & Device Management, and grant Local Network access; free Apple IDs re-sign every 7 days). On Linux x64, extract the .tar.gz and run ./install.sh.',
+      ),
     ];
 
     int? expandedIndex = 0;
@@ -1888,7 +1896,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       (
         icon: CupertinoIcons.device_phone_portrait,
         heading: 'Device Identity & Discovery',
-        body: 'Your chosen display name (and optional phone/Bluetooth OS name for Tap Send peers) is broadcast solely to nearby devices on your local network or Bluetooth range so peers can identify you.',
+        body: 'Your chosen display name (and optional phone/Bluetooth OS name for Tap Send peers) is broadcast solely to nearby devices on your local network or Bluetooth range so peers can identify you. Friendly names for non-app devices use standard mDNS/Bonjour, Cast, and UPnP/SSDP labels strictly on private local (RFC1918) networks.',
       ),
       (
         icon: CupertinoIcons.mic_fill,
@@ -1903,7 +1911,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       (
         icon: CupertinoIcons.desktopcomputer,
         heading: 'Background Tray, Startup & Optional 24/7 BLE',
-        body: 'On Windows, closing with × hides Tap Send to the system tray at ultra-low idle CPU (~0.06%) with no cloud uploads. Start Minimized on Login (default OFF) stores a single per-user HKCU Run entry (--minimized) and removes it when disabled. On Android, the 24/7 Off-Grid BLE Service is optional (default OFF) and shows a quiet ongoing notification only when enabled.',
+        body: 'On Windows, closing with × hides Tap Send to the system tray at ultra-low idle CPU (~0.06%) with no cloud uploads. Start Minimized on Login (default OFF) stores a single per-user HKCU Run entry (--minimized) and removes it when disabled. On Android, the 24/7 Off-Grid BLE Service is optional (default OFF) and shows a quiet ongoing notification only when enabled. On iOS and Linux, OS background limits apply.',
       ),
     ];
 
@@ -2001,7 +2009,12 @@ class _SettingsScreenState extends State<SettingsScreen>
       (
         icon: CupertinoIcons.power,
         heading: 'Background Operation & OS Limits',
-        body: 'On Windows, × hides Tap Send to the system tray; choosing Quit Tap Send stops all listeners because Windows cannot wake an exited desktop app from local packets. Start Minimized on Login (Windows) and 24/7 Off-Grid BLE Service (Android) are both optional and OFF by default.',
+        body: 'On Windows, × hides Tap Send to the system tray; choosing Quit Tap Send stops all listeners because Windows cannot wake an exited desktop app from local packets. Start Minimized on Login (Windows) and 24/7 Off-Grid BLE Service (Android) are optional and OFF by default. On iOS, unsigned sideloaded .ipa builds need periodic re-signing with a free Apple ID (typically every 7 days) and pause in the background per iOS rules. Linux currently has no native tray/BLE daemon.',
+      ),
+      (
+        icon: CupertinoIcons.checkmark_alt_circle_fill,
+        heading: 'Official Releases & Checksums',
+        body: 'Official compiled binaries are published only on github.com/anuraaag23/tapsend/releases with SHA-256 checksums. Verify checksums before installing.',
       ),
       (
         icon: CupertinoIcons.exclamationmark_circle_fill,

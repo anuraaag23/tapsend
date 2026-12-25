@@ -26,6 +26,8 @@ You agree **not** to:
 - **Windows:** Closing the window (`×`) hides Tap Send to the system tray at ultra-low idle CPU so it can continue receiving Wi-Fi/BLE messages and showing desktop toast notifications. Choosing **Quit Tap Send** from the tray menu (or killing the process) stops all local listeners; Windows cannot wake a completely exited desktop app from local Wi-Fi or BLE packets.
 - **Start Minimized on Login (Windows, Optional):** Enabling this switch creates a per-user Windows `Run` registry entry (`--minimized`) that launches Tap Send silently to the tray when you sign in. Disabling it removes the entry.
 - **24/7 Off-Grid BLE Service (Android, Optional):** Disabled by default so closing the app leaves zero ongoing notification. Enabling it keeps a foreground Bluetooth LE Mesh service active after closing, which displays a quiet ongoing Android notification and may use slightly more battery.
+- **iOS (Unsigned Sideloaded `.ipa`):** Unofficial personal signing via Sideloadly/AltStore/SideStore requires periodic re-signing with a free Apple ID (typically every 7 days). iOS also suspends background listeners when the app is closed or backgrounded.
+- **Linux (x64):** Desktop notifications appear while Tap Send is running; native tray daemon, BLE Mesh, native calling, and biometrics are not yet supported on Linux.
 - **Incomplete Transfer Cache:** Partially received files may be cached locally on the receiving device for up to **30 minutes** to support automatic resume, after which stale cache data is cleaned up.
 
 ## 5. Updates, Availability & Changes

@@ -20,7 +20,7 @@ Tap Send is built around a simple commitment: **your messages, files, voice call
 
 ## 3. Device Identity & Local Discovery
 - Your chosen display name — and optionally your device's OS/Bluetooth model name for Tap Send peers — is shared **only with nearby devices** on your local Wi-Fi subnet or Bluetooth range so peers can identify who is connecting.
-- On the Radar screen, Tap Send may query standard local-network UPnP/SSDP device labels strictly from private local (RFC1918) addresses to display friendly names of nearby Wi-Fi devices. No queries are sent to public internet hosts.
+- On the Radar screen, Tap Send may query standard local-network discovery labels (**mDNS/Bonjour `5353`**, **Google Cast / Android TV `8008`**, and **UPnP/SSDP**) strictly from private local (RFC1918) addresses to display friendly names of nearby Wi-Fi devices. No queries are sent to public internet hosts.
 
 ## 4. Camera, Microphone & Permissions
 Tap Send requests permissions solely for local peer-to-peer features:
@@ -33,6 +33,7 @@ Tap Send requests permissions solely for local peer-to-peer features:
 | **Location (Android)** | Required by Android OS APIs on certain versions to discover nearby Wi-Fi / Bluetooth devices. Your GPS coordinates are never collected, stored, or transmitted. |
 | **Storage / Photos / Files** | Used to let you pick files to send and to save received files locally. |
 | **Notifications** | Used to alert you of incoming messages, files, and calls. On Android, closed-app wakes use a zero-notification hardware BLE filter unless you opt in to the 24/7 Off-Grid BLE Service. On Windows, native desktop toast notifications use the local `tapsend://` protocol handler solely to bring the app window forward when clicked. |
+| **Local Network (iOS)** | Required by iOS to discover and connect to nearby Tap Send peers on your Wi-Fi subnet via Bonjour (`_tapsend._tcp` / `_tapsend._udp`) and direct local sockets. |
 | **Biometrics / App Lock** | Optional device-side authentication (fingerprint / Face ID / PIN) to lock Tap Send locally. Handled entirely by your operating system. |
 
 ### Background Operation, Windows Tray & Optional Startup
@@ -47,6 +48,7 @@ Because Tap Send runs directly over your local Wi-Fi or hotspot without central 
 - You can clear individual conversations or **permanently delete entire chats** directly inside the app.
 - Deleting a received file from your device's Files or Gallery removes it completely; Tap Send does not keep hidden cloud backups.
 - Uninstalling Tap Send on Android permanently deletes all local chats, settings, and trusted pairing tokens (`allowBackup="false"` disables cloud backup). Completed files already saved in public Downloads stay on your device.
+- On **iOS**, uninstalling removes all app-sandboxed chats, settings, and pairing tokens. On **Linux**, `./install.sh` installs binaries under `~/.local/share/tapsend` while local chats/preferences stay in your user config/data directories until removed.
 - You can revoke **Trusted Devices**, switch Transport Mode (`Hybrid`, `Wi-Fi`, or `BLE Mesh`), or disable App Lock at any time in **Settings**.
 
 ## 7. Children's Privacy
