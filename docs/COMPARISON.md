@@ -17,7 +17,7 @@ An honest, side-by-side comparison of **Tap Send** against popular local transfe
 | **120Hz / 144Hz Liquid Glass UI** | **Yes** | Material 3 | Native iOS | Material | Native/Qt | Ad-heavy UI |
 | **App Lock (PIN / Biometrics)** | **Yes** | No | Device lock | Device lock | No | No |
 | **Source Model** | **Open Source (MIT)** | Open Source (Apache-2.0) | Proprietary (Apple) | Proprietary (Google) | Open Source (GPL) | Proprietary (Ad-supported) |
-| **Available Platforms** | Android *(Universal, arm64-v8a, armeabi-v7a, x86_64 — unified for phones, tablets & Android TV / Fire TV)*, Windows x64 & Linux x64; macOS/iOS pending Apple build | Android, iOS, Windows, macOS, Linux | Apple only *(iPhone, iPad, Mac)* | Android, Windows, ChromeOS | Android, Windows, Linux, macOS, iOS | Android, iOS, Windows |
+| **Available Platforms** | Android *(Universal, arm64-v8a, armeabi-v7a, x86_64 — unified for phones, tablets & Android TV / Fire TV)*, Windows x64, Linux x64 & iOS *(unsigned `.ipa`)*; macOS pending runner build | Android, iOS, Windows, macOS, Linux | Apple only *(iPhone, iPad, Mac)* | Android, Windows, ChromeOS | Android, Windows, Linux, macOS, iOS | Android, iOS, Windows |
 
 ---
 
